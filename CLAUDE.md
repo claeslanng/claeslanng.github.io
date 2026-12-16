@@ -57,7 +57,7 @@ page also has JSON-LD (SoftwareApplication) and a canonical link.
 
 ## Facts to keep accurate
 
-- **Smartscope:** version 1.2, download https://github.com/claeslanng/Smartscope/releases/latest.
+- **Smartscope:** version 1.3 (Soft fill added), download https://github.com/claeslanng/Smartscope/releases/latest.
   Resizes from 240 × 110 up to 7680 × 4320 and has a scope-only view (the owner wants
   this promoted: second monitor, TV, tablet). Colors: picker, #RRGGBB hex box, and a dice
   button for random sidechain colors.
@@ -133,7 +133,7 @@ settings rewrites or deletes that file.
 
 ## Open ideas
 
-- All of Smartscope's images and loops are rendered from 1.2.0 (see Screenshots).
+- All of Smartscope's images and loops are rendered from 1.2.0, except `settings.webp`, rerendered for 1.3.0 with the Soft fill toggle (see Screenshots).
 - The owner is adding features to Smartscope (Nov 2026). When a new version ships, update
   the version facts and ask whether the screenshots need redoing.
 - **Automatic screenshots on release (optional, not set up).** The rendering works (see
