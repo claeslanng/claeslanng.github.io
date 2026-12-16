@@ -32,7 +32,7 @@ A free, unofficial browser app for the **M-Audio Oxygen Pro 49** that takes over
 | `index.html` | Showcase page with a playable demo |
 | `app.html` | The app itself: a single file, nothing to install |
 | `device.js` | The keyboard illustration used by the showcase page |
-| `showcase.mp4` | 28-second vertical demo video with a disco soundtrack |
+| `showcase.mp4` | 28-second vertical demo video |
 | `poster.jpg`, `thumb.jpg` | Video poster and link-preview image |
 | `LICENSE` | MIT license |
 

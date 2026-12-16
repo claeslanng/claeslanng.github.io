@@ -192,7 +192,7 @@ Free non-plugin tools, on `apps/` (nav link "Apps" on every page; the note pages
   LEDs (SysEx 6B/6C on the keyboard's third MIDI port). MIT, unofficial: keep the "not affiliated with
   M-Audio" line. Works in Chrome, Edge and Opera (the owner can only test Chrome; Firefox untested,
   Safari has no Web MIDI): don't claim more browsers without testing. Its own page keeps its dark
-  showcase design (not theme-brand). The video soundtrack is built from royalty-free disco sample packs.
+  showcase design (not theme-brand). Don't describe the video's music on the page (owner, 2026-12-17).
 - **SnapLite:** https://github.com/claeslanng/SnapLite (MIT), plus the Chrome Web Store extension.
 - **Claudio:** WPF music player, version 1.0, `apps/downloads/ClaudioSetup.exe` (needs .NET 10 Desktop Runtime).
 - **PinTop:** tray app to keep windows on top, `apps/downloads/PinTop.exe` (.NET Framework, built into Windows).
