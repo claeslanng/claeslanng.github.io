@@ -162,6 +162,7 @@ def head(title, description, canonical, depth, extra_ld):
       <a href="{up}pitchscope/">PitchScope</a>
       <a href="{up}flow-fmx-host/">Flow FMX Host</a>
       <a href="{up}guides/" aria-current="page">Guides</a>
+      <a href="{up}apps/">Apps</a>
       <a href="https://github.com/claeslanng">GitHub</a>
     </nav>
   </div>

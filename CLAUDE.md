@@ -17,6 +17,9 @@ pitchscope/             PitchScope page    (theme-pitchscope: kraft + white labe
 flow-fmx-host/          Flow FMX Host page (theme-flow: dark #0D1113 + green #2FD18F)
 flow-fmx-host/downloads/  the free .fmx plugins (Studio Sampler v38, PitchScope for Flow v32, MonoSafe v25)
 404.html                not-found page (uses absolute /assets paths)
+apps/                   Small apps page (theme-brand, one white-label card per app)
+apps/oxygen-pro-light-control/  showcase page + app.html (the app itself), device.js, showcase.mp4, LICENSE (MIT)
+apps/downloads/         PinTop.exe and ClaudioSetup.exe (not on GitHub, so hosted here like the .fmx files)
 assets/site.css         shared styles; colours come from a theme class on <body>
 assets/scope.js         the animated kick + bass oscilloscope on the home page
 assets/img/<plugin>/    screenshots per plugin
@@ -180,6 +183,24 @@ Rules for every guide:
 - Octaves: middle C is C4, like PitchScope; always give FL Studio's name too (one higher).
 - Add new guides to `guides/index.html` and `sitemap.xml`, and to the "Guides" section at the
   bottom of the plugin page it leads to (`.related` cards, styles in `site.css`).
+
+## Small apps (live since 2026-12-17)
+
+Free non-plugin tools, on `apps/` (nav link "Apps" on every page; the note pages get it from
+`tools/make_note_pages.py`). Cards, in this order:
+- **Oxygen Pro Light Control:** browser app that takes over the M-Audio Oxygen Pro 49's pad and button
+  LEDs (SysEx 6B/6C on the keyboard's third MIDI port). MIT, unofficial: keep the "not affiliated with
+  M-Audio" line. Works in Chrome, Edge and Opera (the owner can only test Chrome; Firefox untested,
+  Safari has no Web MIDI): don't claim more browsers without testing. Its own page keeps its dark
+  showcase design (not theme-brand). The video soundtrack is built from royalty-free disco sample packs.
+- **SnapLite:** https://github.com/claeslanng/SnapLite (MIT), plus the Chrome Web Store extension.
+- **Claudio:** WPF music player, version 1.0, `apps/downloads/ClaudioSetup.exe` (needs .NET 10 Desktop Runtime).
+- **PinTop:** tray app to keep windows on top, `apps/downloads/PinTop.exe` (.NET Framework, built into Windows).
+- **Lookmatch:** https://lookmatch-seven.vercel.app, https://github.com/claeslanng/Lookmatch (MIT).
+RECAST is not listed: the owner isn't happy with it yet (2026-12-17).
+Claudio's card image is cropped from its waveform-styles render and PinTop's is its icon: replace them with
+real captures when the owner sends some (assets/img/apps/, 1280 × 800 WebP).
+Claudio and PinTop exes aren't code-signed, so the cards mention the SmartScreen "Run anyway" step.
 
 ## Patreon
 Each plugin also has a free, public Patreon post (in his "Free plugins" collection), linked from

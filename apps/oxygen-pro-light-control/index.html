@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oxygen Pro Light Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free, unofficial app that turns off the Oxygen Pro 49 idle light show and lets you set your own pad colors, presets and reactive pads. Works in Chrome, Edge and Opera. Made by Claes Lanng.">
+<meta property="og:title" content="Oxygen Pro Light Control">
+<meta property="og:description" content="Turn off the Oxygen Pro 49 idle light show. Presets, reactive pads, your own colors. Free, in your browser.">
+<meta property="og:image" content="https://claeslanng.shop/apps/oxygen-pro-light-control/thumb.jpg">
+<meta property="og:url" content="https://claeslanng.shop/apps/oxygen-pro-light-control/">
+<link rel="canonical" href="https://claeslanng.shop/apps/oxygen-pro-light-control/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0f12;--band:#16171b;--panel:#1d1f24;--line:#2c2f36;--ink:#eef0f3;--dim:#a3a9b3;--or:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}
+a{color:var(--or)}
+.band{padding-block:clamp(36px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel);font-size:16px;cursor:pointer}
+.btn.main{background:var(--or);border-color:var(--or);color:#1b0e03}
+.btn:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script data-goatcounter="https://claeslanng.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(14,15,18,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;min-height:60px;padding-inline:max(5vw,16px);max-width:none}
+nav b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:17px;margin-right:auto}
+nav b span{color:var(--or)}
+nav a{color:var(--dim);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--ink)}
+@media(max-width:640px){nav a.opt{display:none}}
+</style>
+<nav><div class="wrap">
+  <b><a href="../" style="color:inherit;text-decoration:none">Oxygen Pro <span>Light Control</span></a></b>
+  <a class="opt" href="#demo">Demo</a><a class="opt" href="#video">Video</a><a class="opt" href="#features">Features</a><a href="#get">Get it</a><a href="../">More apps</a>
+</div></nav>
+
+<style>
+.hero{background:radial-gradient(1200px 600px at 70% 30%,#24160c 0%,var(--bg) 60%)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:end}
+@media(max-width:860px){.hero .top{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(34px,4.6vw,58px)}
+.hero p.lead{font-size:19px;color:var(--dim);margin:0 0 22px;max-width:44ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero small{display:block;color:var(--dim);font-size:14px;margin-top:14px}
+.devwrap{margin-top:clamp(24px,4vw,44px);overflow-x:auto;scrollbar-width:thin}
+#dev{display:block;width:100%;min-width:760px;height:auto;touch-action:none;user-select:none}
+#dev .pad{cursor:pointer;outline:none}
+#dev .pad:focus-visible .pface{stroke:#fff;stroke-width:1.5}
+#dev .pad.down{transform-box:fill-box;transform-origin:center;transform:scale(.93)}
+.ctrl{margin-top:14px}
+.ctrl p{margin:0 0 10px;color:var(--dim);font-size:15px}
+.ctrl p b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "DM Sans",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip s{width:12px;height:12px;border-radius:3px;text-decoration:none;flex:none}
+.chip.on{border-color:var(--or);background:#2a1a0e}
+.chip.react{border-style:dashed}
+</style>
+<header class="band hero" id="demo">
+  <div class="wrap">
+    <div class="top">
+      <h1>Stop the light show on your Oxygen Pro 49.</h1>
+      <div>
+        <p class="lead">A free browser app that takes over the keyboard's pad and button lights. Switch off the idle flashing, pick your own colors, or make the pads light up when you hit them.</p>
+        <div class="cta">
+          <a class="btn main" href="#get">Get the app</a>
+          <a class="btn" href="#video">Watch the video</a>
+        </div>
+      </div>
+    </div>
+    <div class="devwrap" id="devwrap"><svg id="dev" aria-label="Interactive drawing of the Oxygen Pro 49. Hit the pads to try the presets."></svg></div>
+    <div class="ctrl">
+      <p id="modeText"><b>Try it:</b> hit the pads, then pick a preset. Your computer keys 1–8 and Q–I work too.</p>
+      <div class="chips" id="chips"></div>
+      <small>Unofficial fan tool. Not made or supported by M-Audio. The keyboard drawing is an illustration.</small>
+    </div>
+  </div>
+</header>
+
+<style>
+.vid{background:var(--band)}
+.vid .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+@media(max-width:760px){.vid .wrap{grid-template-columns:1fr}.vid video{max-width:340px;margin:auto}}
+.vid video{width:100%;aspect-ratio:9/16;border-radius:18px;background:#000;display:block;border:1px solid var(--line)}
+.vid p{color:var(--dim);max-width:52ch}
+.vid ul{padding:0;margin:22px 0 0;list-style:none;display:grid;gap:10px}
+.vid li{display:flex;gap:12px;align-items:baseline}
+.vid li b{color:var(--or);min-width:4.2em;font-variant-numeric:tabular-nums}
+</style>
+<section class="band vid" id="video">
+  <div class="wrap">
+    <video src="showcase.mp4" poster="poster.jpg" controls muted loop playsinline preload="metadata"></video>
+    <div>
+      <h2>28 seconds, with sound.</h2>
+      <p>A disco track at 125 BPM: funky live bass, rhythm guitars, a horn section and strings, over four-on-the-floor drums. Every pad hit you see is a hit you hear. The video is vertical, ready to post as a Reel, Short or TikTok. Turn the sound on.</p>
+      <ul>
+        <li><b>0:00</b><span>The idle mode, with the band playing behind a closed filter</span></li>
+        <li><b>0:04</b><span>Disco stop: a horn hit, and the pads go dark</span></li>
+        <li><b>0:06</b><span>Piano, bass and congas; the presets change on every snare</span></li>
+        <li><b>0:13</b><span>The drop: horns and strings come in, pads flash on the drums and step through colors with the horn stabs</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.feat .wrap>h2{margin-bottom:clamp(24px,4vw,44px)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(18px,3vw,32px)}
+.fgrid div h3{font-size:22px;margin:16px 0 8px}
+.fgrid div p{margin:0;color:var(--dim)}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:200px}
+.mini i{aspect-ratio:1;border-radius:3px;background:#1b1d21}
+</style>
+<section class="band feat" id="features">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <div class="fgrid" id="feats"></div>
+  </div>
+</section>
+
+<style>
+.get{background:var(--or);color:#1b0e03}
+.get h2{color:#1b0e03}
+.get .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+@media(max-width:820px){.get .wrap{grid-template-columns:1fr}}
+.get p{max-width:52ch}
+.get .btn{background:#1b0e03;color:#fff;border-color:#1b0e03}
+.get .btn.alt{background:transparent;color:#1b0e03;border-color:#1b0e03}
+.get .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{background:rgba(255,255,255,.22);border-radius:12px;padding:14px 16px 14px 58px;position:relative;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:#1b0e03;color:#fff;font:700 16px/32px "DM Sans",sans-serif;text-align:center}
+.steps b{display:block}
+</style>
+<section class="band get" id="get">
+  <div class="wrap">
+    <div>
+      <h2>Get it. It's free.</h2>
+      <p>It's a single file with nothing to install. Open it in Chrome, Edge or Opera and allow MIDI when your browser asks. Firefox hasn't been tested yet. Safari can't talk to MIDI devices from a web page, so it won't work there.</p>
+      <div class="cta">
+        <a class="btn" href="app.html" download="Oxygen Pro Light Control.html" data-goatcounter-click="download-oxygen-app">Download the app</a>
+        <a class="btn alt" href="app.html" target="_blank" rel="noopener">Open it in your browser</a>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><b>Close your DAW</b>Windows lets only one program use a MIDI port at a time.</li>
+      <li><b>Connect</b>Click “Connect to keyboard” and allow MIDI + SysEx.</li>
+      <li><b>Set the mode</b>Pick DAW mode or Preset mode, to match the button on your keyboard.</li>
+      <li><b>Take over the lights</b>Then choose a preset, or paint the pads yourself.</li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.notes .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:clamp(18px,3vw,32px)}
+.notes h3{font-size:19px;margin-bottom:8px}
+.notes p{margin:0;color:var(--dim);font-size:16px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<section class="band notes" id="notes">
+  <div class="wrap">
+    <div><h3>Safe to try</h3><p>Nothing on the keyboard changes for good. Click “DEFAULT LIGHTS”, or switch the keyboard off and on, and it's back to normal.</p></div>
+    <div><h3>Which keyboards</h3><p>Made for the Oxygen Pro 49 on firmware 2.1.x. The 25 and 61 probably work too, but the 25 has only 8 pads.</p></div>
+    <div><h3>Reacting pads</h3><p>These only run while the app is open, because it hears each hit and sends the color back. Your pads still send their notes as normal.</p></div>
+    <div><h3>Colors vary</h3><p>Some color mixes don't show well on every unit. The app's color test finds the ones that look right on yours.</p></div>
+  </div>
+</section>
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <span><b style="color:var(--ink)">Made by Claes Lanng</b> · Oxygen Pro Light Control v1.2 · unofficial fan tool, not affiliated with M-Audio or inMusic · provided as-is</span>
+    <span>Firmware updates: <a href="https://www.m-audio.com/keyboard-controllers/oxygen-pro-49.html">m-audio.com</a> · <a href="../">More free apps</a></span>
+    <span style="flex-basis:100%">Made by <a href="https://claeslanng.com">Claes Lanng</a>, a DJ and producer from Copenhagen. Questions or problems? Email <a href="mailto:djclaeslanng@gmail.com">djclaeslanng@gmail.com</a>. Like it? <a href="https://www.patreon.com/claeslanng">Support it on Patreon</a>.</span>
+  </div>
+</footer>
+
+<script src="device.js"></script>
+<script>
+{
+  // LED colors (app value -> on-screen glow)
+  const COL = {0:null,3:"#ff2a2a",11:"#ff9a1a",15:"#ffe81f",12:"#2bff4a",60:"#22f2ff",48:"#2a52ff",51:"#ff2ae6",63:"#ffffff"};
+  const R=3,A=11,Y=15,G=12,C=60,B=48,M=51,W=63,O=0;
+  const f8 = v => Array(8).fill(v);
+  const P = [
+    {id:"idle", name:"Idle show", idle:true, text:"This is what the keyboard does on its own."},
+    {id:"out", name:"Lights out", pads:[...f8(O),...f8(O)], text:"Everything dark."},
+    {id:"blue", name:"Calm blue", pads:[...f8(B),...f8(B)]},
+    {id:"warm", name:"Warm studio", pads:[...f8(A),...f8(R)]},
+    {id:"rain", name:"Rainbow", pads:[R,A,Y,G,C,B,M,W,R,A,Y,G,C,B,M,W]},
+    {id:"neon", name:"Neon", pads:[...f8(M),...f8(C)]},
+    {id:"zones", name:"Drum zones + flash", pads:[G,G,G,G,B,B,B,B,R,R,R,R,Y,Y,Y,Y], mode:"hold", press:W, text:"Hit the pads: they flash white."},
+    {id:"toggle", name:"Toggle switches", pads:[...f8(O),...f8(O)], mode:"toggle", press:G, text:"Each hit switches a pad on or off."},
+    {id:"cycle", name:"Color cycle", pads:[...f8(O),...f8(O)], mode:"cycle", cycle:[R,A,Y,G,C,B,M,W], text:"Each hit steps a pad through the rainbow."},
+    {id:"vel", name:"Velocity meter", pads:[...f8(O),...f8(O)], mode:"vel", text:"Hit near the top of a pad for hard (red), near the bottom for soft (green)."},
+  ];
+
+  const $ = id => document.getElementById(id);
+  const dev = OxyDevice($("dev"));
+  const padEls = dev.pads;
+  const leds = on => dev.BUTTON_CCS.forEach((cc, k) => dev.setBtn(cc, typeof on === "function" ? on(k) : on));
+  let cur = P[6], base = [], held = new Array(16).fill(false), tog = new Array(16).fill(false), cyc = new Array(16).fill(-1), velC = new Array(16).fill(0), idleTimer = null;
+
+  function colorOf(i){
+    if (cur.mode === "hold" && held[i]) return cur.press;
+    if (cur.mode === "toggle" && tog[i]) return cur.press;
+    if (cur.mode === "cycle" && cyc[i] >= 0) return cur.cycle[cyc[i]];
+    if (cur.mode === "vel" && held[i]) return velC[i];
+    return base[i];
+  }
+  const paint = (i, v) => dev.setPad(i, v || 0);
+  const draw = () => padEls.forEach((_, i) => paint(i, colorOf(i)));
+
+  function choose(p){
+    cur = p; clearInterval(idleTimer); idleTimer = null;
+    held.fill(false); tog.fill(false); cyc.fill(-1);
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.id === p.id));
+    $("modeText").innerHTML = "<b>" + p.name + ".</b> " + (p.text || "Hit the pads, or pick another preset.");
+    dev.setOled(p.idle ? "IDLE MODE" : p.name.toUpperCase().slice(0, 12), p.idle ? "" : (p.mode ? "PADS REACT" : "LIGHT CONTROL"));
+    if (p.idle) {
+      const pal = [R,A,Y,G,C,B,M,W];
+      const step = () => { base = padEls.map(() => Math.random() > .35 ? pal[Math.floor(Math.random()*8)] : 0); leds(() => Math.random() > .5); draw(); };
+      step();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) idleTimer = setInterval(step, 150);
+    } else { base = p.pads.slice(); leds(k => p.id === "zones" ? k === 4 : false); draw(); }
+  }
+
+  $("chips").innerHTML = P.map(p => {
+    const sw = p.idle ? "conic-gradient(#ff2a2a,#ffe81f,#2bff4a,#22f2ff,#2a52ff,#ff2ae6,#ff2a2a)" : (COL[p.pads.find(v => v)] || "#30333a");
+    return `<button class="chip${p.mode ? " react" : ""}" data-id="${p.id}"><s style="background:${sw}"></s>${p.name}</button>`;
+  }).join("");
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => choose(P.find(p => p.id === c.dataset.id)));
+
+  function down(i, e){
+    padEls[i].classList.add("down");
+    if (cur.idle) return;
+    if (cur.mode === "hold") held[i] = true;
+    else if (cur.mode === "toggle") tog[i] = !tog[i];
+    else if (cur.mode === "cycle") cyc[i] = cyc[i] + 1 >= cur.cycle.length ? -1 : cyc[i] + 1;
+    else if (cur.mode === "vel") {
+      const r = padEls[i].getBoundingClientRect();
+      const v = 127 * (1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
+      velC[i] = v < 43 ? G : v < 86 ? Y : R; held[i] = true;
+    }
+    paint(i, colorOf(i));
+  }
+  function up(i){
+    padEls[i].classList.remove("down");
+    if (held[i]) { held[i] = false; paint(i, colorOf(i)); }
+  }
+  padEls.forEach((el, i) => {
+    el.addEventListener("pointerdown", e => { el.setPointerCapture?.(e.pointerId); down(i, e); });
+    el.addEventListener("pointerup", () => up(i));
+    el.addEventListener("pointercancel", () => up(i));
+    el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); const r = el.getBoundingClientRect(); down(i, {clientY: r.top + r.height * .3}); } });
+    el.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") up(i); });
+    el.tabIndex = 0;
+  });
+
+  // computer keyboard: 1-8 top row, Q-I bottom row
+  const KEYS = "12345678qwertyui";
+  addEventListener("keydown", e => { if (e.repeat || e.target.closest?.("button,a,input")) return; const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0) down(i, {clientY: padEls[i].getBoundingClientRect().top + 8}); });
+  addEventListener("keyup", e => { const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0) up(i); });
+
+  // features
+  const mini = arr => `<div class="mini">${arr.map(v => `<i style="${COL[v] ? `background:${COL[v]};box-shadow:0 0 8px ${COL[v]}` : ""}"></i>`).join("")}</div>`;
+  const F = [
+    [[...f8(O),...f8(O)], "Turn off the idle show", "Take over the lights in one click, and the endless flashing stops. Switch back to the keyboard's own lights whenever you like."],
+    [[R,A,Y,G,C,B,M,W,...f8(B)], "18 ready-made presets", "Calm blue, warm studio, drum kit zones, rainbow and more. Light up transport buttons like Play and Record too."],
+    [[O,W,O,O,O,O,R,O,O,O,O,Y,O,O,O,O], "Pads that react", "Flash while held, toggle on and off, step through colors, or show how hard you hit. Learn your own pad notes in a few seconds."],
+    [[M,M,C,C,M,M,C,C,C,C,M,M,C,C,M,M], "Your colors, your presets", "Choose the colors you like, save your own presets, and export them to a file to share with other Oxygen Pro users."],
+  ];
+  $("feats").innerHTML = F.map(([m, h, p]) => `<div>${mini(m)}<h3>${h}</h3><p>${p}</p></div>`).join("");
+
+  choose(P[6]);
+  // on narrow screens the drawing scrolls sideways: start with the pads in view
+  const w = $("devwrap"); if (w.scrollWidth > w.clientWidth) w.scrollLeft = (w.scrollWidth - w.clientWidth) * 0.42;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oxygen Pro 49 – Light Control (unofficial)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#121316; --panel:#1b1d22; --panel2:#23262d; --line:#30343c;
+    --text:#e8e9ec; --dim:#9aa0ab; --accent:#ff7a1a; --ok:#3ecf6e; --bad:#ff5a5a;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);background:#0d0e10}
+  header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
+  header h1 span{color:var(--accent)}
+  #status{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--dim)}
+  .dot{width:10px;height:10px;border-radius:50%;background:#555}
+  .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .dot.err{background:var(--bad)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px 22px;max-width:1280px;margin:auto}
+  @media(max-width:980px){main{grid-template-columns:1fr}}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+  section h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:0 0 12px;font-weight:600}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}
+  button:hover{border-color:#4a505b}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#1a1006;font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.45;cursor:default}
+  select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+  label{color:var(--dim)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+  .grow{flex:1}
+  .hint{color:var(--dim);font-size:12.5px;margin:6px 0 0}
+  .big-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .big-actions button{padding:11px 18px;font-size:15px}
+
+  /* pads */
+  .pads{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:6px 0 4px}
+  .pad{aspect-ratio:1;border-radius:9px;border:2px solid #2c3038;background:#0b0c0e;cursor:pointer;position:relative;transition:transform .05s}
+  .pad:active{transform:scale(.96)}
+  .pad.sel{outline:2px solid var(--accent);outline-offset:2px}
+  .pad .n{position:absolute;bottom:4px;right:6px;font-size:10px;color:rgba(255,255,255,.55);text-shadow:0 0 2px #000}
+  .pad.blink{animation:bl 1s steps(1) infinite}
+  @keyframes bl{50%{filter:brightness(.25)}}
+
+  .palette{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:10px}
+  .sw{aspect-ratio:1;border-radius:4px;cursor:pointer;border:1px solid #000}
+  .sw.cur{outline:2px solid #fff;outline-offset:1px}
+  .chosen{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .chosen .big{width:34px;height:34px;border-radius:7px;border:1px solid #000}
+
+  /* buttons list */
+  .btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+  .btn-led{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;user-select:none}
+  .btn-led .lamp{width:12px;height:12px;border-radius:3px;background:#333;flex:none}
+  .btn-led.on .lamp{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+  .btn-led small{color:var(--dim);margin-left:auto}
+
+  .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+  .preset{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 9px 9px;cursor:pointer;position:relative}
+  .preset:hover{border-color:var(--accent)}
+  .preset .mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:7px}
+  .preset .mini i{aspect-ratio:1;border-radius:2px;background:#0b0c0e;display:block}
+  .preset b{font-weight:600;font-size:13px;display:block}
+  .preset small{color:var(--dim);font-size:11.5px;line-height:1.3;display:block}
+  .preset .del{position:absolute;top:4px;right:6px;color:var(--dim);font-size:15px;padding:0 4px}
+  .preset .del:hover{color:var(--bad)}
+  .sw.broken{display:none}
+  #tester{background:#2a1d10;border:1px solid #6b4317;border-radius:8px;padding:10px 12px;margin:10px 0}
+  .pad.bad::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;text-shadow:0 0 4px #000}
+  .pad .v{position:absolute;top:4px;left:6px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 0 3px #000}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:var(--panel2);padding:6px 12px}
+  .seg button.on{background:var(--accent);color:#1a1006;font-weight:600}
+  .sw.picked{outline:2px solid #fff;outline-offset:1px}
+  .sw.dim{opacity:.25}
+  .palette.editing .sw{position:relative}
+  .palette.editing .sw.picked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-shadow:0 0 3px #000}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip{width:30px;height:30px;border-radius:6px;border:1px solid #000;position:relative;cursor:pointer}
+  .chip .x{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#000;color:#fff;font-size:11px;line-height:16px;text-align:center;display:none}
+  .chip:hover .x{display:block}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--dim);font-size:12px}
+  .slot .chip{width:38px;height:38px}
+  .slot.sel .chip{outline:2px solid var(--accent);outline-offset:2px}
+  .pad.learn{outline:3px dashed var(--accent);outline-offset:2px}
+  .pad.hit{transform:scale(.94)}
+  .badge{position:absolute;top:6px;right:8px;font-size:10.5px;color:var(--accent);font-weight:600}
+  #learnBox{background:#102030;border:1px solid #1f4a6b;border-radius:8px;padding:10px 12px;margin:10px 0}
+  #log{height:260px;overflow:auto;background:#0b0c0e;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.5 Consolas,monospace;color:#b9c0cc;white-space:pre-wrap}
+  #log .out{color:#ffb27a} #log .in{color:#7ad1ff} #log .err{color:var(--bad)} #log .info{color:#9aa0ab}
+  details summary{cursor:pointer;color:var(--dim);margin-bottom:8px}
+  code{background:#0b0c0e;padding:1px 5px;border-radius:4px;font-size:12.5px}
+</style>
+<script data-goatcounter="https://claeslanng.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header>
+  <h1>Oxygen Pro 49 · <span>Light Control</span> <small style="color:var(--dim);font-weight:400;font-size:12px">unofficial · v1.2</small></h1>
+  <div id="status"><div class="dot" id="dot"></div><span id="statusText">Not connected</span></div>
+</header>
+
+<main>
+<div>
+  <section>
+    <h2>1 · Connect</h2>
+    <div class="row">
+      <button class="primary" id="btnConnect">Connect to keyboard</button>
+      <button id="btnDisconnect" disabled>Disconnect</button>
+      <button id="btnIdentify" disabled>Check identity</button>
+      <span class="hint" id="connHint">Use Chrome, Edge or Opera (not Safari). Allow MIDI + SysEx when asked.</span>
+    </div>
+    <div class="row">
+      <label>DAW / LED port</label>
+      <select id="selDaw" class="grow"></select>
+    </div>
+    <div class="row">
+      <label>Main port</label>
+      <select id="selMain" class="grow"></select>
+    </div>
+    <div class="row">
+      <label>Keyboard is in</label>
+      <select id="selMode">
+        <option value="daw">DAW mode</option>
+        <option value="preset">Preset mode</option>
+      </select>
+      <span class="hint">Must match the DAW/Preset button state on the keyboard.</span>
+    </div>
+    <p class="hint">On Windows the ports show as <code>MIDIOUT3 (Oxygen Pro 49)</code> (DAW/LED) and <code>Oxygen Pro 49</code> (main). Close your DAW first if it has these ports open. Windows only lets one program use a MIDI port at a time.</p>
+  </section>
+
+  <section>
+    <h2>2 · Lights</h2>
+    <div class="big-actions">
+      <button class="primary" id="btnTake" disabled>Take over lights &amp; apply</button>
+      <button id="btnApply" disabled>Re-send lights</button>
+      <button id="btnRelease" title="Hand the lights back to the keyboard's own settings">DEFAULT LIGHTS</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <label><input type="checkbox" id="chkKeep"> Re-apply every</label>
+      <input type="number" id="numKeep" min="2" max="600" value="20" style="width:70px">
+      <label>seconds (stops the idle show from creeping back)</label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="chkAuto"> Take over automatically when this page opens / keyboard reconnects</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Presets</h2>
+    <div class="presets" id="presets"></div>
+    <div class="row" style="margin-top:12px;margin-bottom:0">
+      <input type="text" id="presetName" class="grow" placeholder="Name your current setup…" maxlength="30">
+      <button id="btnSavePreset">Save as preset</button>
+    </div>
+    <div class="row" style="margin-top:8px;margin-bottom:0">
+      <button id="btnExport">Export my presets</button>
+      <button id="btnImport">Import presets…</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint">Click a preset to apply it. Saved presets stay in this browser. Export them to a file to back them up or share them, and import someone else's file to add theirs. ⚡ = pads react when hit.</p>
+  </section>
+
+  <section>
+    <h2>Pads</h2>
+    <div class="row">
+      <button id="padAllOff">All off</button>
+      <button id="padAllColor">Fill all with color</button>
+      <button id="padSelAll">Select all</button>
+      <button id="padSelNone">Select none</button>
+      <button id="btnTest">Test colors…</button>
+    </div>
+    <div id="tester" hidden>
+      <div class="row" style="margin-bottom:6px">
+        <b>Color test</b>
+        <span id="testPage" class="hint" style="margin:0"></span>
+        <span class="grow"></span>
+        <button id="testPrev">◀ Prev 16</button>
+        <button id="testNext">Next 16 ▶</button>
+        <button class="primary" id="testDone">Done</button>
+      </div>
+      <div class="hint" style="margin:0">Your keyboard now shows 16 colors at once, in the same places as the pads here. Click every pad here whose color on the keyboard looks wrong (off, flickering, or not like the screen). Marked colors get hidden from the palette.</div>
+    </div>
+    <div class="row" id="layerRow">
+      <label>Editing</label>
+      <div class="seg"><button id="layerNormal" class="on">Normal colors</button><button id="layerPressed">Pressed colors</button></div>
+      <span class="hint" id="layerHint" style="margin:0"></span>
+    </div>
+    <div class="hint" id="padHint" style="margin:0 0 6px">Click pads to select, then click a color.</div>
+    <div class="pads" id="pads"></div>
+    <div class="hint" id="paletteHint" hidden style="margin:8px 0 0"></div>
+    <div class="palette" id="palette"></div>
+    <div class="chosen">
+      <div class="big" id="chosenSw"></div>
+      <span id="chosenTxt"></span>
+      <span class="grow"></span>
+      <label>Show</label>
+      <select id="selShow">
+        <option value="safe">Reliable colors</option>
+        <option value="mine">My colors</option>
+        <option value="all">All 64 colors</option>
+      </select>
+      <button id="btnEditMine">Choose my colors…</button>
+      <label><input type="checkbox" id="chkBlink"> Blink</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pad reactions</h2>
+    <div class="row">
+      <label>When a pad is hit</label>
+      <select id="selPress">
+        <option value="off">Nothing (pads stay as set)</option>
+        <option value="hold">Light up in its pressed color while held</option>
+        <option value="toggle">Switch between normal and pressed color</option>
+        <option value="cycle">Step through the color cycle</option>
+        <option value="velocity">Color by how hard you hit</option>
+      </select>
+    </div>
+    <div id="pressHoldHint" class="hint" style="margin:0 0 10px">Set each pad's pressed color with <b>Editing → Pressed colors</b> above.</div>
+    <div id="cycleBox" class="row" hidden>
+      <label>Color cycle</label>
+      <div class="chips" id="cycleChips"></div>
+      <button id="cycleAdd">+ Add selected color</button>
+      <button id="cycleClear">Clear</button>
+      <div class="hint" style="width:100%;margin:0">Each hit moves the pad to the next color. After the last one it goes back to its normal color.</div>
+    </div>
+    <div id="velBox" class="row" hidden>
+      <div class="slot" data-k="0"><div class="chip"></div>Soft</div>
+      <div class="slot" data-k="1"><div class="chip"></div>Medium</div>
+      <div class="slot" data-k="2"><div class="chip"></div>Hard</div>
+      <div class="hint" style="margin:0 0 0 10px;flex:1">Click a slot, then a color in the palette above. The pad shows the color while held.</div>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button id="btnLearn">Learn pad notes…</button>
+      <button id="btnLearnReset">Use default notes</button>
+      <span class="hint" id="mapInfo" style="margin:0"></span>
+    </div>
+    <div id="learnBox" hidden>
+      <div class="row" style="margin-bottom:4px"><b id="learnText"></b><span class="grow"></span><button id="learnSkip">Skip pad</button><button id="learnCancel">Cancel</button></div>
+      <div class="hint" style="margin:0">Hit the highlighted pad on your keyboard. Don't touch the keys while learning.</div>
+    </div>
+    <p class="hint">Reactions only work while this page is open and connected, because the app has to hear each hit and answer it. Your pads still send their notes as normal. If your DAW stops seeing the keyboard while reactions are on, your Windows version only lets one program use the port at a time. Set reactions to “Nothing” and the app lets go of it.</p>
+  </section>
+
+  <section>
+    <h2>Button lights</h2>
+    <div class="row">
+      <button id="btnLedsOff">All off</button>
+      <button id="btnLedsOn">All on</button>
+      <span class="hint">Click a button to toggle its light.</span>
+    </div>
+    <div class="btns" id="btnLeds"></div>
+  </section>
+</div>
+
+<div>
+  <section>
+    <h2>Log</h2>
+    <div id="log"></div>
+    <div class="row" style="margin-top:8px"><button id="btnClear">Clear</button></div>
+  </section>
+
+  <section>
+    <h2>About</h2>
+    <p style="margin:0 0 8px"><b>Oxygen Pro Light Control</b> · v1.2 · December 2026 · made by Claes Lanng</p>
+    <p class="hint" style="margin:0 0 8px"><b>Unofficial.</b> This tool isn't made or supported by M-Audio or inMusic. It uses LED commands M-Audio doesn't document, worked out from firmware 2.1.2 and from how Ableton Live talks to the keyboard.</p>
+    <p class="hint" style="margin:0 0 8px"><b>Safe to try.</b> Nothing permanent is changed. Click “DEFAULT LIGHTS”, or switch the keyboard off and on, and everything returns to normal.</p>
+    <p class="hint" style="margin:0 0 8px"><b>Made for the Oxygen Pro 49</b> on firmware 2.1.x. The 25 and 61 probably work too, but the 25 has only 8 pads. Use Chrome, Edge or Opera (Firefox is untested, Safari has no MIDI support), and close your DAW while using it.</p>
+    <p class="hint" style="margin:0 0 8px"><b>Pad reactions</b> (⚡) only run while this page is open and connected. Turned off, the app doesn't listen to the keyboard at all.</p>
+    <p class="hint" style="margin:0 0 8px"><b>Colors differ between units.</b> Use “Test colors…” to find the ones that look right on yours.</p>
+    <p class="hint" style="margin:0">Firmware and updaters aren't included. Get them from m-audio.com. Your settings and presets are kept only in your own browser. Provided as-is, without warranty.</p>
+  </section>
+
+  <section>
+    <details>
+      <summary>Advanced</summary>
+      <div class="row">
+        <label>LED-mode value</label>
+        <select id="selLedVal">
+          <option value="auto">Auto (DAW→3, Preset→2)</option>
+          <option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+      <p class="hint">The firmware accepts 1, 3 and 5 on the DAW port in DAW mode, and 2 and 4 on the main port in Preset mode. 3 is the value Ableton Live uses. If the idle show still runs, try 5 (DAW mode) or 4 (Preset mode).</p>
+      <div class="row">
+        <label>Send pad/button colors to</label>
+        <select id="selLedTarget">
+          <option value="auto">Auto (same port as LED mode)</option>
+          <option value="daw">DAW port</option>
+          <option value="main">Main port</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Raw SysEx / MIDI (hex)</label>
+      </div>
+      <div class="row">
+        <input type="text" id="rawHex" class="grow" placeholder="F0 00 01 05 7F 00 00 6C 00 01 03 F7">
+        <select id="rawPort"><option value="daw">DAW</option><option value="main">Main</option></select>
+        <button id="btnRaw" disabled>Send</button>
+      </div>
+      <p class="hint">Protocol: <code>F0 00 01 05 7F 00 00 &lt;cmd&gt; 00 01 &lt;value&gt; F7</code>. 6B = LED control on/off, 6C = LED mode (0 = keyboard controls lights). Pads: Note On ch 1, note 36–51, velocity = color (red + 4×green + 16×blue, each 0–3, +64 = blink). Buttons: CC ch 1, 127 = on, 0 = off.</p>
+    </details>
+  </section>
+</div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- protocol ----------
+  const HDR = [0xF0, 0x00, 0x01, 0x05, 0x7F, 0x00, 0x00];
+  const sx = (cmd, val) => [...HDR, cmd, 0x00, 0x01, val & 0x7F, 0xF7];
+  const CMD_LED_CONTROL = 0x6B, CMD_LED_MODE = 0x6C;
+  const IDENTITY_REQ = [0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7];
+
+  // Pad notes as laid out on the keyboard (from Live's Oxygen_Pro script)
+  const PAD_ROWS = [[40,41,42,43,48,49,50,51],[36,37,38,39,44,45,46,47]];
+
+  // Buttons with LED feedback (CC numbers, MIDI channel 1)
+  const BUTTONS = [
+    ["Loop",114],["Rewind",115],["Fast fwd",116],["Stop",117],["Play",118],["Record",119],
+    ["Metronome",106],["Back",104],["Bank <",110],["Bank >",111],
+    ["Scene 1",107],["Scene 2",108],
+    ["Fader btn 1",32],["Fader btn 2",33],["Fader btn 3",34],["Fader btn 4",35],
+    ["Fader btn 5",36],["Fader btn 6",37],["Fader btn 7",38],["Fader btn 8",39],
+  ];
+
+  // ---------- state ----------
+  const store = {
+    get(){ try { return JSON.parse(localStorage.getItem("oxyLights") || "{}"); } catch { return {}; } },
+    set(o){ try { localStorage.setItem("oxyLights", JSON.stringify(o)); } catch {} }
+  };
+  const saved = store.get();
+  const state = {
+    pads: saved.pads && saved.pads.length === 16 ? saved.pads : new Array(16).fill(0),
+    buttons: saved.buttons || {},
+    color: saved.color ?? 0,
+    mode: saved.mode || "daw",
+    keep: !!saved.keep, keepSec: saved.keepSec || 20,
+    auto: !!saved.auto,
+    ledVal: saved.ledVal || "auto", ledTarget: saved.ledTarget || "auto",
+    dawName: saved.dawName || "", mainName: saved.mainName || "",
+    broken: saved.broken || [],
+    show: saved.show || (saved.safeOnly === false ? "all" : "safe"),
+    userPresets: saved.userPresets || [],
+    pressPads: saved.pressPads && saved.pressPads.length === 16 ? saved.pressPads : new Array(16).fill(63),
+    pressMode: saved.pressMode || "off",
+    cycle: saved.cycle || [3, 11, 15, 12, 60, 48, 51, 63],
+    vel: saved.vel || [12, 15, 3],
+    myColors: saved.myColors || [],
+    padMap: saved.padMap || {}
+  };
+  // live (not saved) reaction state
+  const held = new Array(16).fill(false), toggled = new Array(16).fill(false);
+  const cycIdx = new Array(16).fill(-1), velNow = new Array(16).fill(0);
+  let editLayer = "normal", editingPalette = false, velSlot = -1;
+  let learnIdx = -1, learnMap = null, identityPending = false;
+  function resetReactions(){ held.fill(false); toggled.fill(false); cycIdx.fill(-1); }
+  function liveColor(i){
+    const base = state.pads[i];
+    switch (state.pressMode) {
+      case "hold": return held[i] ? state.pressPads[i] : base;
+      case "toggle": return toggled[i] ? state.pressPads[i] : base;
+      case "cycle": return cycIdx[i] >= 0 && state.cycle.length ? state.cycle[cycIdx[i] % state.cycle.length] : base;
+      case "velocity": return held[i] ? velNow[i] : base;
+      default: return base;
+    }
+  }
+  let testPage = -1;   // -1 = not testing
+  const selected = new Set();
+  let midi = null, keepTimer = null, takenOver = false;
+
+  const $ = id => document.getElementById(id);
+  const save = () => store.set(state);
+
+  // ---------- log ----------
+  const hex = a => Array.from(a, b => b.toString(16).toUpperCase().padStart(2,"0")).join(" ");
+  function log(msg, cls="info"){
+    const el = $("log"), line = document.createElement("div");
+    line.className = cls;
+    line.textContent = new Date().toLocaleTimeString() + "  " + msg;
+    el.appendChild(line);
+    while (el.childNodes.length > 400) el.removeChild(el.firstChild);
+    el.scrollTop = el.scrollHeight;
+  }
+  function setStatus(text, kind){
+    $("statusText").textContent = text;
+    $("dot").className = "dot" + (kind ? " " + kind : "");
+  }
+
+  // ---------- color helpers ----------
+  const LV = [0, 90, 170, 255];
+  function rgbOf(v){
+    v &= 63;
+    const r = v & 3, g = (v >> 2) & 3, b = (v >> 4) & 3;
+    return `rgb(${LV[r]},${LV[g]},${LV[b]})`;
+  }
+  function describe(v){
+    const base = v & 63, r = base & 3, g = (base>>2)&3, b = (base>>4)&3;
+    if (!base) return "Off (value 0)";
+    return `R${r} G${g} B${b} · value ${v}${v & 64 ? " (blinking)" : ""}`;
+  }
+
+  // Colors that only use full-strength channels (plus amber, which Ableton uses)
+  const C = { OFF:0, RED:3, AMBER:11, YELLOW:15, GREEN:12, CYAN:60, BLUE:48, MAGENTA:51, WHITE:63 };
+  const isSafe = v => { v &= 63; return v === 11 || [v & 3, (v>>2)&3, (v>>4)&3].every(c => c === 0 || c === 3); };
+
+  // Pad order everywhere = top row L→R (notes 40-43,48-51), then bottom row L→R (36-39,44-47)
+  const rows = (top, bottom) => [...top, ...bottom];
+  const fill = (v) => new Array(8).fill(v);
+  const BTN = { loop:114, rew:115, ff:116, stop:117, play:118, rec:119, metro:106 };
+  const allBtns = (on) => Object.fromEntries(BUTTONS.map(([, cc]) => [cc, on]));
+  const onlyBtns = (...ccs) => Object.fromEntries(BUTTONS.map(([, cc]) => [cc, ccs.includes(cc)]));
+  const {RED,AMBER,YELLOW,GREEN,CYAN,BLUE,MAGENTA,WHITE,OFF} = C;
+
+  const PRESETS = [
+    { name:"Lights out", desc:"Everything dark", pads: rows(fill(OFF), fill(OFF)), buttons: allBtns(false) },
+    { name:"Transport only", desc:"Pads off; Play, Stop, Record lit", pads: rows(fill(OFF), fill(OFF)), buttons: onlyBtns(BTN.play, BTN.stop, BTN.rec) },
+    { name:"Calm blue", desc:"All pads blue, buttons off", pads: rows(fill(BLUE), fill(BLUE)), buttons: allBtns(false) },
+    { name:"Clean white", desc:"All pads white", pads: rows(fill(WHITE), fill(WHITE)), buttons: allBtns(false) },
+    { name:"Warm studio", desc:"Amber on top, red below", pads: rows(fill(AMBER), fill(RED)), buttons: allBtns(false) },
+    { name:"Drum kit zones", desc:"Kicks red, snares yellow, hats green, perc blue",
+      pads: rows([GREEN,GREEN,GREEN,GREEN, BLUE,BLUE,BLUE,BLUE], [RED,RED,RED,RED, YELLOW,YELLOW,YELLOW,YELLOW]), buttons: allBtns(false) },
+    { name:"Rainbow", desc:"A color per column",
+      pads: rows([RED,AMBER,YELLOW,GREEN,CYAN,BLUE,MAGENTA,WHITE], [RED,AMBER,YELLOW,GREEN,CYAN,BLUE,MAGENTA,WHITE]), buttons: allBtns(false) },
+    { name:"Ocean", desc:"Cyan and blue checkerboard",
+      pads: rows([CYAN,BLUE,CYAN,BLUE,CYAN,BLUE,CYAN,BLUE], [BLUE,CYAN,BLUE,CYAN,BLUE,CYAN,BLUE,CYAN]), buttons: allBtns(false) },
+    { name:"Neon", desc:"Magenta over cyan", pads: rows(fill(MAGENTA), fill(CYAN)), buttons: allBtns(false) },
+    { name:"Forest", desc:"Green with yellow accents",
+      pads: rows([GREEN,GREEN,YELLOW,GREEN,GREEN,YELLOW,GREEN,GREEN], fill(GREEN)), buttons: allBtns(false) },
+    { name:"Two banks", desc:"Left half red, right half blue",
+      pads: rows([RED,RED,RED,RED,BLUE,BLUE,BLUE,BLUE], [RED,RED,RED,RED,BLUE,BLUE,BLUE,BLUE]), buttons: allBtns(false) },
+    { name:"Everything on", desc:"White pads, all buttons lit", pads: rows(fill(WHITE), fill(WHITE)), buttons: allBtns(true) },
+    // ---- reactive (⚡) ----
+    { name:"Hit to light", desc:"Dark pads that flash white while held", pads: rows(fill(OFF), fill(OFF)), buttons: allBtns(false),
+      pressMode:"hold", pressPads: rows(fill(WHITE), fill(WHITE)) },
+    { name:"Blue, red on hit", desc:"Blue pads turn red while held", pads: rows(fill(BLUE), fill(BLUE)), buttons: allBtns(false),
+      pressMode:"hold", pressPads: rows(fill(RED), fill(RED)) },
+    { name:"Drum zones + flash", desc:"Drum kit zones that flash white when hit",
+      pads: rows([GREEN,GREEN,GREEN,GREEN, BLUE,BLUE,BLUE,BLUE], [RED,RED,RED,RED, YELLOW,YELLOW,YELLOW,YELLOW]), buttons: allBtns(false),
+      pressMode:"hold", pressPads: rows(fill(WHITE), fill(WHITE)) },
+    { name:"Toggle switches", desc:"Each hit switches a pad on (green) or off", pads: rows(fill(OFF), fill(OFF)), buttons: allBtns(false),
+      pressMode:"toggle", pressPads: rows(fill(GREEN), fill(GREEN)) },
+    { name:"Color cycle", desc:"Each hit steps a pad through the rainbow", pads: rows(fill(OFF), fill(OFF)), buttons: allBtns(false),
+      pressMode:"cycle", cycle:[RED,AMBER,YELLOW,GREEN,CYAN,BLUE,MAGENTA,WHITE] },
+    { name:"Velocity meter", desc:"Soft = green, medium = yellow, hard = red", pads: rows(fill(OFF), fill(OFF)), buttons: allBtns(false),
+      pressMode:"velocity", vel:[GREEN,YELLOW,RED] },
+  ];
+
+  // ---------- UI build ----------
+  const padEls = [];
+  PAD_ROWS.flat().forEach((note, i) => {
+    const el = document.createElement("div");
+    el.className = "pad";
+    el.innerHTML = `<span class="n">${note}</span>`;
+    el.onclick = () => {
+      if (testPage >= 0) {
+        const v = testPage * 16 + i;
+        const k = state.broken.indexOf(v);
+        k >= 0 ? state.broken.splice(k, 1) : state.broken.push(v);
+        save(); renderPads(); renderPalette();
+        return;
+      }
+      if (learnIdx >= 0) return;
+      selected.has(i) ? selected.delete(i) : selected.add(i);
+      renderPads();
+    };
+    $("pads").appendChild(el);
+    padEls.push(el);
+  });
+
+  // palette ordered by hue-ish: iterate b,g,r
+  const palEls = [];
+  for (let b = 0; b < 4; b++) for (let g = 0; g < 4; g++) for (let r = 0; r < 4; r++) {
+    const v = r + 4*g + 16*b;
+    const sw = document.createElement("div");
+    sw.className = "sw"; sw.style.background = rgbOf(v); sw.title = describe(v);
+    sw.onclick = () => {
+      if (editingPalette) {
+        const k = state.myColors.indexOf(v);
+        k >= 0 ? state.myColors.splice(k, 1) : state.myColors.push(v);
+        save(); renderPalette(); return;
+      }
+      state.color = v | ($("chkBlink").checked ? 64 : 0);
+      if (velSlot >= 0) { state.vel[velSlot] = state.color; renderReactions(); save(); }
+      paintSelected();
+      renderPads(); renderPalette(); save();
+    };
+    sw.dataset.v = v;
+    $("palette").appendChild(sw); palEls.push(sw);
+  }
+  $("chkBlink").checked = !!(state.color & 64);
+  $("chkBlink").onchange = () => {
+    state.color = (state.color & 63) | ($("chkBlink").checked ? 64 : 0);
+    paintSelected();
+    renderPads(); renderPalette(); save();
+  };
+  // apply the current color to the selected pads on the layer being edited
+  function paintSelected(){
+    if (!selected.size) return;
+    const layer = editLayer === "pressed" ? state.pressPads : state.pads;
+    selected.forEach(i => layer[i] = state.color);
+    if (editLayer === "normal") { selected.forEach(i => { toggled[i] = false; cycIdx[i] = -1; }); sendPads([...selected]); }
+  }
+
+  function renderPads(){
+    padEls.forEach((el, i) => {
+      const testing = testPage >= 0;
+      const v = testing ? testPage * 16 + i : (editLayer === "pressed" ? state.pressPads[i] : liveColor(i));
+      el.classList.toggle("bad", testing && state.broken.includes(v));
+      let tag = el.querySelector(".v");
+      if (testing) { if (!tag) { tag = document.createElement("span"); tag.className = "v"; el.appendChild(tag); } tag.textContent = v; }
+      else if (tag) tag.remove();
+      el.style.background = (v & 63) ? rgbOf(v) : "#0b0c0e";
+      el.style.boxShadow = (v & 63) ? `0 0 14px ${rgbOf(v)}` : "none";
+      el.classList.toggle("blink", !!(v & 64) && !!(v & 63));
+      el.classList.toggle("sel", !testing && learnIdx < 0 && selected.has(i));
+      el.classList.toggle("learn", learnIdx === i);
+      el.classList.toggle("hit", held[i]);
+      el.title = `Note ${PAD_ROWS.flat()[i]} – ${describe(v)}`;
+    });
+  }
+  function renderPalette(){
+    const pal = $("palette"), hint = $("paletteHint");
+    pal.classList.toggle("editing", editingPalette);
+    palEls.forEach(sw => {
+      const v = +sw.dataset.v;
+      const bad = state.broken.includes(v);
+      let hide;
+      if (editingPalette) hide = false;
+      else if (v === 0) hide = false;
+      else if (state.show === "mine") hide = !state.myColors.includes(v);
+      else if (state.show === "safe") hide = bad || !isSafe(v);
+      else hide = bad;
+      sw.classList.toggle("broken", hide);
+      sw.classList.toggle("dim", editingPalette && bad);
+      sw.classList.toggle("picked", editingPalette && state.myColors.includes(v));
+      sw.classList.toggle("cur", !editingPalette && v === (state.color & 63));
+    });
+    const compact = !editingPalette && state.show !== "all";
+    pal.style.gridTemplateColumns = compact ? "repeat(auto-fill,42px)" : "repeat(16,1fr)";
+    $("btnEditMine").textContent = editingPalette ? "Done choosing" : "Choose my colors…";
+    $("btnEditMine").classList.toggle("primary", editingPalette);
+    $("selShow").value = state.show;
+    if (editingPalette) { hint.hidden = false; hint.textContent = `Click colors to add them to “My colors” (${state.myColors.length} chosen). Faded ones were marked as not working in the color test.`; }
+    else if (state.show === "mine" && !state.myColors.length) { hint.hidden = false; hint.textContent = "You haven't chosen any colors yet. Click “Choose my colors…”."; }
+    else hint.hidden = true;
+    $("chosenSw").style.background = rgbOf(state.color);
+    $("chosenTxt").textContent = describe(state.color);
+  }
+
+  const btnEls = {};
+  BUTTONS.forEach(([name, cc]) => {
+    const el = document.createElement("div");
+    el.className = "btn-led";
+    el.innerHTML = `<div class="lamp"></div><span>${name}</span><small>CC ${cc}</small>`;
+    el.onclick = () => { state.buttons[cc] = !state.buttons[cc]; renderButtons(); sendButtons([cc]); save(); };
+    $("btnLeds").appendChild(el); btnEls[cc] = el;
+  });
+  function renderButtons(){ BUTTONS.forEach(([, cc]) => btnEls[cc].classList.toggle("on", !!state.buttons[cc])); }
+
+  // ---------- MIDI ports ----------
+  const outputs = () => midi ? [...midi.outputs.values()] : [];
+  function guessPorts(){
+    const outs = outputs();
+    const oxy = outs.filter(o => /oxygen/i.test(o.name) || /mackie|editor|usb midi|midi din/i.test(o.name));
+    const daw = outs.find(o => o.name === state.dawName)
+      || oxy.find(o => /midiout3|mackie|hui|port\s*3/i.test(o.name));
+    const main = outs.find(o => o.name === state.mainName)
+      || oxy.find(o => /^oxygen pro/i.test(o.name) && !/midiout|port\s*\d|mackie|editor|din/i.test(o.name))
+      || oxy.find(o => /usb midi/i.test(o.name));
+    return { daw, main };
+  }
+  function fillSelects(){
+    const outs = outputs();
+    const { daw, main } = guessPorts();
+    for (const [sel, pick] of [[$("selDaw"), daw], [$("selMain"), main]]) {
+      sel.innerHTML = "";
+      const none = document.createElement("option"); none.value = ""; none.textContent = "(none)";
+      sel.appendChild(none);
+      outs.forEach(o => {
+        const op = document.createElement("option");
+        op.value = o.id; op.textContent = o.name;
+        if (pick && pick.id === o.id) op.selected = true;
+        sel.appendChild(op);
+      });
+    }
+    const ok = !!getOut("daw");
+    $("btnDisconnect").disabled = !midi;
+    ["btnTake","btnApply","btnIdentify","btnRaw"].forEach(id => $(id).disabled = !midi || (!ok && id !== "btnRaw" && id !== "btnIdentify"));
+    if (midi) setStatus(ok ? "Connected: " + getOut("daw").name : "Keyboard not found", ok ? "on" : "err");
+  }
+  function getOut(which){
+    if (!midi) return null;
+    const id = $(which === "daw" ? "selDaw" : "selMain").value;
+    return id ? midi.outputs.get(id) || null : null;
+  }
+  function send(which, bytes){
+    const o = getOut(which);
+    if (!o) { log(`No ${which === "daw" ? "DAW/LED" : "main"} port selected – skipped ${hex(bytes)}`, "err"); return false; }
+    try { o.send(bytes); log(`→ ${which.toUpperCase()}  ${hex(bytes)}`, "out"); return true; }
+    catch (e) { log(`Send failed on ${o.name}: ${e.message}`, "err"); return false; }
+  }
+  function sendQuiet(which, bytes){
+    const o = getOut(which); if (!o) return;
+    try { o.send(bytes); } catch (e) { log(`Send failed on ${o.name}: ${e.message}`, "err"); }
+  }
+
+  // ---------- light logic ----------
+  function ledModeValue(){
+    if (state.ledVal !== "auto") return +state.ledVal;
+    return state.mode === "daw" ? 3 : 2;
+  }
+  function ledModePort(){ return state.mode === "daw" ? "daw" : "main"; }
+  function ledTargets(){
+    switch (state.ledTarget) {
+      case "daw": return ["daw"];
+      case "main": return ["main"];
+      case "both": return ["daw","main"];
+      default: return [ledModePort()];
+    }
+  }
+  function sendPads(idx = [...Array(16).keys()], quiet = false){
+    if (!takenOver && !quiet) return;
+    const notes = PAD_ROWS.flat();
+    for (const t of ledTargets()) for (const i of idx) {
+      const msg = [0x90, notes[i], liveColor(i) & 0x7F];
+      sendQuiet(t, msg);
+    }
+    if (!quiet) log(`Pads updated (${idx.length})`, "info");
+  }
+  function sendPad(i){
+    if (!takenOver || testPage >= 0) return;
+    const note = PAD_ROWS.flat()[i];
+    for (const t of ledTargets()) sendQuiet(t, [0x90, note, liveColor(i) & 0x7F]);
+  }
+  function sendButtons(ccs = BUTTONS.map(b => b[1]), quiet = false){
+    if (!takenOver && !quiet) return;
+    for (const t of ledTargets()) for (const cc of ccs) sendQuiet(t, [0xB0, cc, state.buttons[cc] ? 127 : 0]);
+    if (!quiet) log(`Button lights updated (${ccs.length})`, "info");
+  }
+  function takeOver(){
+    const a = send("daw", sx(CMD_LED_CONTROL, 1));
+    const b = send(ledModePort(), sx(CMD_LED_MODE, ledModeValue()));
+    if (!a || !b) return;
+    takenOver = true;
+    setTimeout(() => { sendPads(); sendButtons(); }, 60);
+    startKeep();
+  }
+  function reapply(silent){
+    if (!getOut("daw") || testPage >= 0) return;
+    sendQuiet("daw", sx(CMD_LED_CONTROL, 1));
+    sendQuiet(ledModePort(), sx(CMD_LED_MODE, ledModeValue()));
+    takenOver = true;
+    setTimeout(() => { sendPads(undefined, true); sendButtons(undefined, true); }, 60);
+    if (!silent) log("Re-applied lights", "info");
+  }
+  function release(){
+    stopKeep();
+    send(ledModePort(), sx(CMD_LED_MODE, 0));
+    send("daw", sx(CMD_LED_CONTROL, 0));
+    takenOver = false;
+    log("Lights handed back to the keyboard", "info");
+  }
+  function startKeep(){
+    stopKeep();
+    if (state.keep && takenOver) {
+      const s = Math.max(2, +state.keepSec || 20);
+      keepTimer = setInterval(() => reapply(true), s * 1000);
+    }
+  }
+  function stopKeep(){ if (keepTimer) { clearInterval(keepTimer); keepTimer = null; } }
+
+  // ---------- incoming ----------
+  // Inputs are only opened while something needs them (reactions, learning, identity check),
+  // so the keyboard's ports stay free for your DAW the rest of the time.
+  const isOxyIn = n => /oxygen|mackie|editor|usb midi|midi din/i.test(n);
+  const listening = new Set();
+  function attachInputs(){
+    if (!midi) return;
+    const need = state.pressMode !== "off" || learnIdx >= 0 || identityPending;
+    for (const inp of midi.inputs.values()) {
+      if (!isOxyIn(inp.name)) continue;
+      if (need && !listening.has(inp.id)) {
+        inp.onmidimessage = (e) => onMidi(inp, e.data);
+        listening.add(inp.id);
+      } else if (!need && listening.has(inp.id)) {
+        inp.onmidimessage = null;
+        try { inp.close && inp.close(); } catch {}
+        listening.delete(inp.id);
+      }
+    }
+    updateMapInfo();
+  }
+  function onMidi(inp, d){
+    if (d[0] === 0xF0) {
+      if (d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02) {
+        const isMaudio = d[5] === 0x00 && d[6] === 0x01 && d[7] === 0x05;
+        log(`← ${inp.name}: identity reply ${hex(d)}${isMaudio ? "  (M-Audio ✓)" : ""}`, "in");
+      } else log(`← ${inp.name}: ${hex(d)}`, "in");
+      return;
+    }
+    const st = d[0] & 0xF0, ch = d[0] & 0x0F, note = d[1], vel = d[2];
+    if (st === 0x90 && vel > 0) {
+      if (learnIdx >= 0) { learnHit(inp, ch, note); return; }
+      const i = padIndex(inp, ch, note); if (i >= 0) padDown(i, vel);
+    } else if (st === 0x80 || (st === 0x90 && vel === 0)) {
+      const i = padIndex(inp, ch, note); if (i >= 0) padUp(i);
+    }
+  }
+  const DEFAULT_NOTES = PAD_ROWS.flat();
+  function padIndex(inp, ch, note){
+    const key = `${inp.name}|${ch}|${note}`;
+    if (Object.keys(state.padMap).length) return key in state.padMap ? state.padMap[key] : -1;
+    // default guess: pad notes 36-51 arriving on channel 10, or on the DAW port
+    const fromDaw = /midiin3|mackie|hui|port\s*3/i.test(inp.name);
+    if (ch === 9 || fromDaw) return DEFAULT_NOTES.indexOf(note);
+    return -1;
+  }
+  function velColor(v){ return v < 43 ? state.vel[0] : v < 86 ? state.vel[1] : state.vel[2]; }
+  function padDown(i, v){
+    switch (state.pressMode) {
+      case "hold": held[i] = true; break;
+      case "toggle": toggled[i] = !toggled[i]; break;
+      case "cycle":
+        if (!state.cycle.length) return;
+        cycIdx[i] = cycIdx[i] + 1 >= state.cycle.length ? -1 : cycIdx[i] + 1; break;
+      case "velocity": held[i] = true; velNow[i] = velColor(v); break;
+      default: return;
+    }
+    sendPad(i); renderPads();
+  }
+  function padUp(i){
+    if (!held[i]) return;
+    held[i] = false;
+    sendPad(i); renderPads();
+  }
+
+  // ---------- learning pad notes ----------
+  function startLearn(){
+    if (!midi) { log("Connect to the keyboard first.", "err"); return; }
+    learnIdx = 0; learnMap = {}; selected.clear();
+    $("learnBox").hidden = false;
+    attachInputs(); showLearn();
+  }
+  function showLearn(){
+    $("learnText").textContent = `Hit pad ${learnIdx + 1} of 16 (highlighted)`;
+    if (takenOver) {
+      const notes = PAD_ROWS.flat();
+      for (const t of ledTargets()) notes.forEach((n, i) => sendQuiet(t, [0x90, n, i === learnIdx ? 63 : (learnMap && Object.values(learnMap).includes(i) ? 12 : 0)]));
+    }
+    renderPads();
+  }
+  function learnHit(inp, ch, note){
+    const key = `${inp.name}|${ch}|${note}`;
+    if (key in learnMap) return;            // same pad twice: ignore
+    learnMap[key] = learnIdx;
+    log(`Pad ${learnIdx + 1} = note ${note}, channel ${ch + 1} on ${inp.name}`, "in");
+    nextLearn();
+  }
+  function nextLearn(){
+    learnIdx++;
+    if (learnIdx >= 16) {
+      state.padMap = learnMap; save();
+      endLearn();
+      log(`Learned ${Object.keys(state.padMap).length} pads.`, "info");
+    } else showLearn();
+  }
+  function endLearn(){
+    learnIdx = -1; learnMap = null;
+    $("learnBox").hidden = true;
+    attachInputs(); renderPads(); sendPads(undefined, takenOver);
+  }
+  function updateMapInfo(){
+    const n = Object.keys(state.padMap).length;
+    $("mapInfo").textContent = (n ? `Using your learned pad notes (${n} pads).` : "Using default pad notes (36–51).")
+      + (listening.size ? "  ● listening" : "");
+  }
+
+  // ---------- connect ----------
+  async function connect(skipAuto){
+    if (!navigator.requestMIDIAccess) {
+      setStatus("Web MIDI not supported", "err");
+      log("This browser can't talk to MIDI devices (Safari can't). Open this page in Chrome, Edge or Opera.", "err");
+      return;
+    }
+    try {
+      midi = await navigator.requestMIDIAccess({ sysex: true });
+    } catch (e) {
+      setStatus("MIDI access denied", "err");
+      log("MIDI/SysEx access was refused: " + e.message + ". Click the icon in the address bar to allow MIDI, then try again.", "err");
+      return;
+    }
+    log("MIDI access granted. Outputs: " + (outputs().map(o => o.name).join(" | ") || "none"), "info");
+    fillSelects(); attachInputs();
+    midi.onstatechange = (e) => {
+      const p = e.port;
+      log(`Port ${p.type} "${p.name}" ${p.state}`, "info");
+      fillSelects(); attachInputs();
+      if (p.type === "output" && p.state === "connected" && state.auto && getOut("daw") && p.id === getOut("daw").id) {
+        setTimeout(takeOver, 1500); // let the keyboard finish booting
+      }
+    };
+    $("btnConnect").textContent = "Rescan ports";
+    if (state.auto && !skipAuto && getOut("daw")) takeOver();
+  }
+
+  // ---------- wire up ----------
+  async function disconnect(quiet){
+    if (!midi) return;
+    if (testPage >= 0) { testPage = -1; $("tester").hidden = true; $("padHint").hidden = false; }
+    stopKeep();                        // lights stay as they are on the keyboard
+    midi.onstatechange = null;
+    const ports = [...midi.inputs.values(), ...midi.outputs.values()];
+    for (const p of ports) {
+      if (p.type === "input") p.onmidimessage = null;
+      try { if (p.close) await p.close(); } catch {}
+    }
+    midi = null; takenOver = false;
+    listening.clear(); resetReactions();
+    if (learnIdx >= 0) { learnIdx = -1; learnMap = null; $("learnBox").hidden = true; }
+    for (const id of ["selDaw", "selMain"]) $(id).innerHTML = "";
+    ["btnTake","btnApply","btnIdentify","btnRaw","btnDisconnect"].forEach(id => $(id).disabled = true);
+    $("btnConnect").textContent = "Connect to keyboard";
+    setStatus("Disconnected", "");
+    renderPads();
+    if (quiet) { log("Disconnected again.", "info"); return; }
+    log("Disconnected. Your lights stay on the keyboard, and the MIDI ports are free for your DAW. Use DEFAULT LIGHTS to restore the keyboard's own lights.", "info");
+  }
+  $("btnDisconnect").onclick = disconnect;
+  $("btnConnect").onclick = () => connect();
+  $("btnIdentify").onclick = () => {
+    identityPending = true; attachInputs();
+    send("daw", IDENTITY_REQ); send("main", IDENTITY_REQ);
+    setTimeout(() => { identityPending = false; attachInputs(); }, 2000);
+  };
+  $("btnTake").onclick = takeOver;
+  $("btnApply").onclick = () => takenOver ? (sendPads(), sendButtons()) : takeOver();
+  // DEFAULT LIGHTS: works whether or not we're connected (reconnects briefly if needed)
+  $("btnRelease").onclick = async () => {
+    const wasConnected = !!midi;
+    if (!midi) await connect(true);
+    if (!midi || !getOut("daw")) { log("Couldn't reach the keyboard. Check it's plugged in and your DAW isn't using its ports.", "err"); return; }
+    if (testPage >= 0) { testPage = -1; $("tester").hidden = true; $("padHint").hidden = false; renderPads(); }
+    release();
+    if (!wasConnected) await disconnect(true);
+  };
+  $("btnClear").onclick = () => $("log").innerHTML = "";
+  $("selDaw").onchange = () => { const o = getOut("daw"); state.dawName = o ? o.name : ""; save(); fillSelects(); };
+  $("selMain").onchange = () => { const o = getOut("main"); state.mainName = o ? o.name : ""; save(); };
+  $("selMode").value = state.mode;
+  $("selMode").onchange = () => { if (takenOver) release(); state.mode = $("selMode").value; save(); };
+  $("selLedVal").value = state.ledVal;
+  $("selLedVal").onchange = () => { state.ledVal = $("selLedVal").value; save(); };
+  $("selLedTarget").value = state.ledTarget;
+  $("selLedTarget").onchange = () => { state.ledTarget = $("selLedTarget").value; save(); };
+  $("chkKeep").checked = state.keep; $("numKeep").value = state.keepSec;
+  $("chkKeep").onchange = () => { state.keep = $("chkKeep").checked; save(); startKeep(); };
+  $("numKeep").onchange = () => { state.keepSec = Math.max(2, +$("numKeep").value || 20); $("numKeep").value = state.keepSec; save(); startKeep(); };
+  $("chkAuto").checked = state.auto;
+  $("chkAuto").onchange = () => { state.auto = $("chkAuto").checked; save(); };
+
+  const layerArr = () => editLayer === "pressed" ? state.pressPads : state.pads;
+  $("padAllOff").onclick = () => { layerArr().fill(0); if (editLayer === "normal") resetReactions(); renderPads(); sendPads(); save(); };
+  $("padAllColor").onclick = () => { layerArr().fill(state.color); if (editLayer === "normal") resetReactions(); renderPads(); sendPads(); save(); };
+  $("padSelAll").onclick = () => { for (let i = 0; i < 16; i++) selected.add(i); renderPads(); };
+  $("padSelNone").onclick = () => { selected.clear(); renderPads(); };
+  $("btnLedsOff").onclick = () => { BUTTONS.forEach(([, cc]) => state.buttons[cc] = false); renderButtons(); sendButtons(); save(); };
+  $("btnLedsOn").onclick = () => { BUTTONS.forEach(([, cc]) => state.buttons[cc] = true); renderButtons(); sendButtons(); save(); };
+
+  $("btnRaw").onclick = () => {
+    const txt = $("rawHex").value.trim();
+    const bytes = txt.split(/[\s,]+/).filter(Boolean).map(h => parseInt(h, 16));
+    if (!bytes.length || bytes.some(b => isNaN(b) || b < 0 || b > 255)) { log("Couldn't parse hex: " + txt, "err"); return; }
+    send($("rawPort").value, bytes);
+  };
+
+  window.addEventListener("beforeunload", stopKeep);
+
+  // ---------- presets ----------
+  function renderPresets(){
+    const box = $("presets"); box.innerHTML = "";
+    const all = [...PRESETS.map(p => ({...p, user:false})), ...state.userPresets.map((p, k) => ({...p, user:true, k}))];
+    all.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "preset";
+      const mini = p.pads.map(v => `<i style="background:${(v & 63) ? rgbOf(v) : "#0b0c0e"}"></i>`).join("");
+      const reacts = p.pressMode && p.pressMode !== "off";
+      card.innerHTML = `<div class="mini">${mini}</div><b></b><small></small>`
+        + (p.user ? `<span class="del" title="Delete">×</span>` : (reacts ? `<span class="badge">⚡</span>` : ""));
+      card.querySelector("b").textContent = (p.user && reacts ? "⚡ " : "") + p.name;
+      card.querySelector("small").textContent = p.desc || "Your preset";
+      card.onclick = (e) => {
+        if (e.target.classList.contains("del")) {
+          if (confirm(`Delete preset “${p.name}”?`)) { state.userPresets.splice(p.k, 1); save(); renderPresets(); }
+          return;
+        }
+        applyPreset(p);
+      };
+      box.appendChild(card);
+    });
+  }
+  function applyPreset(p){
+    if (testPage >= 0) endTest();
+    if (learnIdx >= 0) endLearn();
+    state.pads = p.pads.slice(0, 16);
+    state.buttons = {...p.buttons};
+    state.pressMode = p.pressMode || "off";
+    if (p.pressPads) state.pressPads = p.pressPads.slice(0, 16);
+    if (p.cycle) state.cycle = p.cycle.slice();
+    if (p.vel) state.vel = p.vel.slice();
+    resetReactions(); renderReactions(); attachInputs();
+    selected.clear();
+    renderPads(); renderButtons(); save();
+    log(`Preset: ${p.name}`, "info");
+    if (takenOver) { sendPads(); sendButtons(); }
+    else if (getOut("daw")) takeOver();
+    else log("Connect to the keyboard to send it.", "info");
+  }
+  $("btnSavePreset").onclick = () => {
+    const name = $("presetName").value.trim() || `My preset ${state.userPresets.length + 1}`;
+    state.userPresets.push({ name, pads: state.pads.slice(), buttons: {...state.buttons},
+      pressMode: state.pressMode, pressPads: state.pressPads.slice(), cycle: state.cycle.slice(), vel: state.vel.slice() });
+    $("presetName").value = ""; save(); renderPresets();
+    log(`Saved preset “${name}”`, "info");
+  };
+
+  // ---------- color tester ----------
+  function showTestPage(){
+    $("testPage").textContent = `Values ${testPage*16}–${testPage*16+15}  (page ${testPage+1} of 4)`;
+    $("testPrev").disabled = testPage === 0;
+    $("testNext").disabled = testPage === 3;
+    if (!takenOver && getOut("daw")) {
+      sendQuiet("daw", sx(CMD_LED_CONTROL, 1));
+      sendQuiet(ledModePort(), sx(CMD_LED_MODE, ledModeValue()));
+      takenOver = true;
+    }
+    const notes = PAD_ROWS.flat();
+    for (const t of ledTargets()) notes.forEach((n, i) => sendQuiet(t, [0x90, n, testPage * 16 + i]));
+    renderPads();
+  }
+  function startTest(){
+    if (!getOut("daw")) { log("Connect to the keyboard first, then run the color test.", "err"); return; }
+    stopKeep();
+    testPage = 0; selected.clear();
+    $("tester").hidden = false; $("padHint").hidden = true;
+    showTestPage();
+  }
+  function endTest(){
+    testPage = -1;
+    $("tester").hidden = true; $("padHint").hidden = false;
+    renderPads(); renderPalette();
+    sendPads(); startKeep();
+    log(`Color test done. ${state.broken.length} color(s) marked as not working: ${state.broken.sort((a,b)=>a-b).join(", ") || "none"}`, "info");
+  }
+  $("btnTest").onclick = startTest;
+  $("testPrev").onclick = () => { if (testPage > 0) { testPage--; showTestPage(); } };
+  $("testNext").onclick = () => { if (testPage < 3) { testPage++; showTestPage(); } };
+  $("testDone").onclick = endTest;
+
+  // ---------- palette: show + my colors ----------
+  $("selShow").onchange = () => { state.show = $("selShow").value; save(); renderPalette(); };
+  $("btnEditMine").onclick = () => {
+    editingPalette = !editingPalette;
+    if (!editingPalette && state.myColors.length) state.show = "mine";
+    save(); renderPalette();
+  };
+
+  // ---------- editing layer ----------
+  function setLayer(l){
+    editLayer = l;
+    $("layerNormal").classList.toggle("on", l === "normal");
+    $("layerPressed").classList.toggle("on", l === "pressed");
+    $("layerHint").textContent = l === "pressed"
+      ? "Now showing each pad's pressed color (used by “light up while held” and “switch”)."
+      : "";
+    renderPads();
+  }
+  $("layerNormal").onclick = () => setLayer("normal");
+  $("layerPressed").onclick = () => setLayer("pressed");
+
+  // ---------- reactions UI ----------
+  function renderReactions(){
+    const m = state.pressMode;
+    $("selPress").value = m;
+    $("pressHoldHint").hidden = !(m === "hold" || m === "toggle");
+    $("cycleBox").hidden = m !== "cycle";
+    $("velBox").hidden = m !== "velocity";
+    $("layerRow").style.display = (m === "hold" || m === "toggle" || editLayer === "pressed") ? "" : "none";
+    if (!(m === "hold" || m === "toggle") && editLayer === "pressed") setLayer("normal");
+    const box = $("cycleChips"); box.innerHTML = "";
+    state.cycle.forEach((v, k) => {
+      const c = document.createElement("div");
+      c.className = "chip"; c.style.background = rgbOf(v); c.title = describe(v);
+      c.innerHTML = `<span class="x">×</span>`;
+      c.onclick = () => { state.cycle.splice(k, 1); resetReactions(); save(); renderReactions(); sendPads(); renderPads(); };
+      box.appendChild(c);
+    });
+    if (!state.cycle.length) box.innerHTML = `<span class="hint" style="margin:0">Empty: pick a color and click “Add”.</span>`;
+    document.querySelectorAll("#velBox .slot").forEach(sl => {
+      const k = +sl.dataset.k;
+      sl.querySelector(".chip").style.background = rgbOf(state.vel[k]);
+      sl.classList.toggle("sel", velSlot === k);
+    });
+    updateMapInfo();
+  }
+  $("selPress").onchange = () => {
+    state.pressMode = $("selPress").value; velSlot = -1;
+    resetReactions(); save(); renderReactions(); attachInputs(); sendPads(); renderPads();
+    if (state.pressMode !== "off" && !takenOver && getOut("daw")) takeOver();
+  };
+  $("cycleAdd").onclick = () => { state.cycle.push(state.color); save(); renderReactions(); };
+  $("cycleClear").onclick = () => { state.cycle = []; resetReactions(); save(); renderReactions(); sendPads(); renderPads(); };
+  document.querySelectorAll("#velBox .slot").forEach(sl => sl.onclick = () => {
+    const k = +sl.dataset.k; velSlot = velSlot === k ? -1 : k; renderReactions();
+  });
+  $("btnLearn").onclick = startLearn;
+  $("learnSkip").onclick = nextLearn;
+  $("learnCancel").onclick = () => { endLearn(); log("Learning cancelled.", "info"); };
+  $("btnLearnReset").onclick = () => { state.padMap = {}; save(); updateMapInfo(); log("Using default pad notes again.", "info"); };
+
+  // ---------- export / import ----------
+  $("btnExport").onclick = () => {
+    if (!state.userPresets.length) { log("You have no saved presets to export yet.", "err"); return; }
+    const data = { app: "oxygen-pro-light-control", version: 2, presets: state.userPresets };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "oxygen-pro-presets.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    log(`Exported ${state.userPresets.length} preset(s).`, "info");
+  };
+  $("btnImport").onclick = () => $("fileImport").click();
+  $("fileImport").onchange = async () => {
+    const f = $("fileImport").files[0]; $("fileImport").value = "";
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const list = Array.isArray(data) ? data : data.presets;
+      const okCol = v => Number.isInteger(v) && v >= 0 && v <= 127;
+      const okArr = a => Array.isArray(a) && a.length === 16 && a.every(okCol);
+      let added = 0;
+      for (const p of list || []) {
+        if (!p || !okArr(p.pads)) continue;
+        let name = String(p.name || "Imported").slice(0, 30), n = 2;
+        while (state.userPresets.some(q => q.name === name)) name = `${String(p.name).slice(0, 25)} (${n++})`;
+        state.userPresets.push({
+          name, pads: p.pads.slice(),
+          buttons: Object.fromEntries(BUTTONS.map(([, cc]) => [cc, !!(p.buttons && p.buttons[cc])])),
+          pressMode: ["off","hold","toggle","cycle","velocity"].includes(p.pressMode) ? p.pressMode : "off",
+          pressPads: okArr(p.pressPads) ? p.pressPads.slice() : new Array(16).fill(63),
+          cycle: Array.isArray(p.cycle) ? p.cycle.filter(okCol).slice(0, 32) : [],
+          vel: Array.isArray(p.vel) && p.vel.length === 3 && p.vel.every(okCol) ? p.vel.slice() : [12, 15, 3],
+        });
+        added++;
+      }
+      save(); renderPresets();
+      log(added ? `Imported ${added} preset(s) from ${f.name}.` : `No usable presets found in ${f.name}.`, added ? "info" : "err");
+    } catch (e) { log(`Couldn't read ${f.name}: ${e.message}`, "err"); }
+  };
+
+  renderReactions();
+  renderPresets();
+  renderPads(); renderPalette(); renderButtons();
+  log("Ready. Click “Connect to keyboard”.", "info");
+  // If permission was already granted earlier, connect straight away.
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "midi", sysex: true })
+      .then(p => { if (p.state === "granted") connect(); })
+      .catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
