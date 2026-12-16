@@ -198,8 +198,8 @@ Free non-plugin tools, on `apps/` (nav link "Apps" on every page; the note pages
 - **PinTop:** tray app to keep windows on top, `apps/downloads/PinTop.exe` (.NET Framework, built into Windows).
 - **Lookmatch:** https://lookmatch-seven.vercel.app, https://github.com/claeslanng/Lookmatch (MIT).
 RECAST is not listed: the owner isn't happy with it yet (2026-12-17).
-Claudio's card image is the owner's capture (2026-12-17), cropped to the left 1024 × 640: waveform with the
-playhead, and the playlist with Key/BPM/Comment columns. PinTop's is the owner's capture of its tray menu (274 × 372, shown 1:1
+Claudio's card image is the owner's capture of the whole window (2026-12-17, 1217 × 748, uncropped):
+waveform with the playhead, and the playlist with Key/BPM/Comment columns. PinTop's is the owner's capture of its tray menu (274 × 372, shown 1:1
 beside the pin icon on a 720 × 450 tile, so it stays sharp).
 Claudio and PinTop exes aren't code-signed, so the cards mention the SmartScreen "Run anyway" step.
 
