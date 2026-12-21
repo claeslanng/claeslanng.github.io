@@ -91,7 +91,37 @@ let fileSource = null, fileStartCtx = 0, fileStartOffset = 0, filePos = 0, tempo
 let analysisWorker = null;
 
 // ---------- Audio ----------
+// iOS treats Web Audio as "ambient" sound, which the Ring/Silent switch mutes.
+// Asking for "playback" (Safari's Audio Session API) and playing a silent
+// <audio> element alongside makes it count as media, so the file is heard.
+function setAudioSessionType() {
+  try { if (navigator.audioSession) navigator.audioSession.type = settings.source === 'mic' ? 'play-and-record' : 'playback'; } catch (e) {}
+}
+let silentEl = null;
+function silentWavUrl() {
+  const n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function startMediaPlayback() {
+  if (!silentEl) {
+    silentEl = document.createElement('audio');
+    silentEl.src = silentWavUrl();
+    silentEl.loop = true;
+    silentEl.setAttribute('playsinline', '');
+    silentEl.setAttribute('x-webkit-airplay', 'deny');
+  }
+  silentEl.play().catch(() => {});
+}
+function stopMediaPlayback() { silentEl?.pause(); }
+
 async function ensureAudio() {
+  setAudioSessionType();
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     ctx.resume();   // inside the tap, before any await (iOS needs a user gesture)
@@ -252,7 +282,7 @@ function pulse() {
 async function start() {
   if (settings.source === 'file' && !fileBuffer) { showMessage(t('chooseFirst')); return; }
   hideMessage();
-  try { if (navigator.audioSession) navigator.audioSession.type = settings.source === 'mic' ? 'play-and-record' : 'playback'; } catch (e) {}
+  if (settings.source === 'file') startMediaPlayback();   // inside the tap, before any await
   await ensureAudio();
   newDetector();
   planner.reset();
@@ -275,7 +305,7 @@ async function start() {
 function stop() {
   running = false;
   clearTimers();
-  if (settings.source === 'file') pauseFile();
+  if (settings.source === 'file') { pauseFile(); stopMediaPlayback(); }
   if (micStream) { micStream._src?.disconnect(); micStream.getTracks().forEach(tr => tr.stop()); micStream = null; }
   closeCamera();
   releaseWake();
