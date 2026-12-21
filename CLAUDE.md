@@ -198,11 +198,14 @@ Free non-plugin tools, on `apps/` (nav link "Apps" on every page; the note pages
 - **PinTop:** tray app to keep windows on top, `apps/downloads/PinTop.exe` (.NET Framework, built into Windows).
 - **Lookmatch:** https://lookmatch-seven.vercel.app, https://github.com/claeslanng/Lookmatch (MIT).
 RECAST is not listed: the owner isn't happy with it yet (2026-12-17).
-**LightBeat (testing, unlisted):** `lightbeat/test/` is a Danish, noindex test page (2026-12-21) that checks
-whether the iPhone flashlight and microphone can be driven from Safari (torch via `applyConstraints`),
-how fast it can blink, and whether other music keeps playing. It decides whether LightBeat (the owner's
-native iOS app, private repo `claeslanng/LightBeat`) gets a web version at `claeslanng.shop/lightbeat`.
-Not in the sitemap or on the Apps page.
+**LightBeat web app (unlisted, noindex, 2026-12-21):** `lightbeat/` is the web version of the owner's native
+iOS app (private repo `claeslanng/LightBeat`): flashes the flashlight on the kicks, from the microphone or a
+local audio file (waveform, ±15 s, breaks shaded). Add-to-home-screen PWA (manifest, icons). Its own dark
+design, UI in Danish or English from the phone's language. `beatcore.js` is a straight port of the app's
+Swift BeatCore; keep them in step. Tests: `node tools/lightbeat_test.mjs`. `lightbeat/test/` is the torch
+test page; the owner's iPhone (iOS 27.2.1) passed it: torch works, blinks in time up to 182 BPM, mic works.
+Music in other apps on the same phone stops when the mic starts (iOS), so mic mode is for external speakers.
+Not in the sitemap or on the Apps page until the owner says so.
 Claudio's card image is the owner's capture of the whole window (2026-12-17, 1217 × 748, uncropped):
 waveform with the playhead, and the playlist with Key/BPM/Comment columns. PinTop's is the owner's capture of its tray menu (274 × 372, shown 1:1
 beside the pin icon on a 720 × 450 tile, so it stays sharp).
