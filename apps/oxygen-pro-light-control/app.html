@@ -91,6 +91,13 @@
   #learnBox{background:#102030;border:1px solid #1f4a6b;border-radius:8px;padding:10px 12px;margin:10px 0}
   #log{height:260px;overflow:auto;background:#0b0c0e;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.5 Consolas,monospace;color:#b9c0cc;white-space:pre-wrap}
   #log .out{color:#ffb27a} #log .in{color:#7ad1ff} #log .err{color:var(--bad)} #log .info{color:#9aa0ab}
+  .thru-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+  .thru-row span.from{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .thru-row .arrow{color:var(--dim)}
+  .thru-row .act{display:inline-block;width:8px;height:8px;border-radius:50%;background:#444;margin-right:6px;vertical-align:middle}
+  .thru-row .act.on{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+  ol.steps{margin:4px 0 0;padding-left:20px;color:var(--dim);font-size:12.5px}
+  ol.steps li{margin-bottom:4px}
   details summary{cursor:pointer;color:var(--dim);margin-bottom:8px}
   code{background:#0b0c0e;padding:1px 5px;border-radius:4px;font-size:12.5px}
 </style>
@@ -98,7 +105,7 @@
 </head>
 <body>
 <header>
-  <h1>Oxygen Pro 49 · <span>Light Control</span> <small style="color:var(--dim);font-weight:400;font-size:12px">unofficial · v1.2</small></h1>
+  <h1>Oxygen Pro 49 · <span>Light Control</span> <small style="color:var(--dim);font-weight:400;font-size:12px">unofficial · v1.3</small></h1>
   <div id="status"><div class="dot" id="dot"></div><span id="statusText">Not connected</span></div>
 </header>
 
@@ -128,7 +135,27 @@
       </select>
       <span class="hint">Must match the DAW/Preset button state on the keyboard.</span>
     </div>
-    <p class="hint">On Windows the ports show as <code>MIDIOUT3 (Oxygen Pro 49)</code> (DAW/LED) and <code>Oxygen Pro 49</code> (main). Close your DAW first if it has these ports open. Windows only lets one program use a MIDI port at a time.</p>
+    <p class="hint">On Windows the ports show as <code>MIDIOUT3 (Oxygen Pro 49)</code> (DAW/LED) and <code>Oxygen Pro 49</code> (main). Windows only lets one program use a MIDI port at a time, so close your DAW first, or use pass-through below.</p>
+  </section>
+
+  <section>
+    <h2>Pass-through to your DAW</h2>
+    <p class="hint" style="margin:0 0 10px">Lets FL Studio (or any DAW) and this app use the keyboard at the same time. The app opens the keyboard and passes everything you play on to <a href="https://www.tobias-erichsen.de/software/loopmidi.html" target="_blank" rel="noopener" style="color:var(--accent)">loopMIDI</a> ports, and your DAW reads those ports instead of the keyboard. Keep this page open while you play: if it closes, your DAW stops hearing the keyboard.</p>
+    <div class="row">
+      <label style="color:var(--text)"><input type="checkbox" id="chkThru"> Pass the keyboard through</label>
+      <span class="hint" id="thruInfo" style="margin:0"></span>
+    </div>
+    <div id="thruRows"></div>
+    <details>
+      <summary>How to set it up with FL Studio</summary>
+      <ol class="steps">
+        <li>In loopMIDI, add two ports with the + button, for example <code>Keys Thru</code> and <code>Mackie Thru</code>.</li>
+        <li>Here, turn on pass-through and pick <code>Keys Thru</code> for <code>Oxygen Pro 49</code> and <code>Mackie Thru</code> for <code>MIDIIN3 (Oxygen Pro 49)</code>.</li>
+        <li>In FL Studio, Options → MIDI settings: under Input, disable <code>Oxygen Pro 49</code> and <code>MIDIIN3 (Oxygen Pro 49)</code>. Enable <code>Keys Thru</code> as you had the keyboard, and <code>Mackie Thru</code> with Controller type “Mackie Control Universal”.</li>
+        <li>Under Output, leave the loopMIDI ports and <code>MIDIOUT3 (Oxygen Pro 49)</code> without a port number. A loopMIDI port sends straight back into itself, so giving it an output port makes FL Studio hear its own messages.</li>
+      </ol>
+      <p class="hint">The keyboard's lights now belong to this app, so FL Studio can't light the transport buttons itself. The delay through loopMIDI is about a millisecond.</p>
+    </details>
   </section>
 
   <section>
@@ -242,7 +269,7 @@
       <div class="row" style="margin-bottom:4px"><b id="learnText"></b><span class="grow"></span><button id="learnSkip">Skip pad</button><button id="learnCancel">Cancel</button></div>
       <div class="hint" style="margin:0">Hit the highlighted pad on your keyboard. Don't touch the keys while learning.</div>
     </div>
-    <p class="hint">Reactions only work while this page is open and connected, because the app has to hear each hit and answer it. Your pads still send their notes as normal. If your DAW stops seeing the keyboard while reactions are on, your Windows version only lets one program use the port at a time. Set reactions to “Nothing” and the app lets go of it.</p>
+    <p class="hint">Reactions only work while this page is open and connected, because the app has to hear each hit and answer it. While reactions are on, the app holds the keyboard's ports, so your DAW can't open them. Use pass-through above to play in your DAW at the same time, or set reactions to “Nothing” and the app lets go of the ports.</p>
   </section>
 
   <section>
@@ -265,11 +292,11 @@
 
   <section>
     <h2>About</h2>
-    <p style="margin:0 0 8px"><b>Oxygen Pro Light Control</b> · v1.2 · December 2026 · made by Claes Lanng</p>
+    <p style="margin:0 0 8px"><b>Oxygen Pro Light Control</b> · v1.3 · December 2026 · made by Claes Lanng</p>
     <p class="hint" style="margin:0 0 8px"><b>Unofficial.</b> This tool isn't made or supported by M-Audio or inMusic. It uses LED commands M-Audio doesn't document, worked out from firmware 2.1.2 and from how Ableton Live talks to the keyboard.</p>
     <p class="hint" style="margin:0 0 8px"><b>Safe to try.</b> Nothing permanent is changed. Click “DEFAULT LIGHTS”, or switch the keyboard off and on, and everything returns to normal.</p>
-    <p class="hint" style="margin:0 0 8px"><b>Made for the Oxygen Pro 49</b> on firmware 2.1.x. The 25 and 61 probably work too, but the 25 has only 8 pads. Use Chrome, Edge or Opera (Firefox is untested, Safari has no MIDI support), and close your DAW while using it.</p>
-    <p class="hint" style="margin:0 0 8px"><b>Pad reactions</b> (⚡) only run while this page is open and connected. Turned off, the app doesn't listen to the keyboard at all.</p>
+    <p class="hint" style="margin:0 0 8px"><b>Made for the Oxygen Pro 49</b> on firmware 2.1.x. The 25 and 61 probably work too, but the 25 has only 8 pads. Use Chrome, Edge or Opera (Firefox is untested, Safari has no MIDI support). Close your DAW while using it, or use pass-through with loopMIDI to run both.</p>
+    <p class="hint" style="margin:0 0 8px"><b>Pad reactions</b> (⚡) and pass-through only run while this page is open and connected. With both turned off, the app doesn't listen to the keyboard at all.</p>
     <p class="hint" style="margin:0 0 8px"><b>Colors differ between units.</b> Use “Test colors…” to find the ones that look right on yours.</p>
     <p class="hint" style="margin:0">Firmware and updaters aren't included. Get them from m-audio.com. Your settings and presets are kept only in your own browser. Provided as-is, without warranty.</p>
   </section>
@@ -355,7 +382,8 @@
     cycle: saved.cycle || [3, 11, 15, 12, 60, 48, 51, 63],
     vel: saved.vel || [12, 15, 3],
     myColors: saved.myColors || [],
-    padMap: saved.padMap || {}
+    padMap: saved.padMap || {},
+    thru: !!saved.thru, thruMap: saved.thruMap || {}
   };
   // live (not saved) reaction state
   const held = new Array(16).fill(false), toggled = new Array(16).fill(false);
@@ -679,27 +707,120 @@
   function stopKeep(){ if (keepTimer) { clearInterval(keepTimer); keepTimer = null; } }
 
   // ---------- incoming ----------
-  // Inputs are only opened while something needs them (reactions, learning, identity check),
-  // so the keyboard's ports stay free for your DAW the rest of the time.
-  const isOxyIn = n => /oxygen|mackie|editor|usb midi|midi din/i.test(n);
+  // Inputs are only opened while something needs them (reactions, learning, identity check,
+  // pass-through), so the keyboard's ports stay free for your DAW the rest of the time.
+  const isOxyName = n => /oxygen|mackie|editor|usb midi|midi din/i.test(n);
+  const isVirtual = n => /loop|thru|virtual|rtpmidi/i.test(n);
+  const thruTargets = () => Object.values(state.thruMap).filter(Boolean);
+  // a keyboard input: looks like the Oxygen, and isn't one of our loopMIDI targets (that would loop)
+  const isOxyIn = n => isOxyName(n) && !isVirtual(n) && !thruTargets().includes(n);
+  const isOxyOut = n => isOxyName(n) && !isVirtual(n);
   const listening = new Set();
+  const thruOuts = new Map();   // input id -> output port
+  const thruAct = new Map();    // input id -> activity lamp element
+  let thruWarned = false;
+  function thruOn(){ return !!midi && state.thru; }
   function attachInputs(){
     if (!midi) return;
-    const need = state.pressMode !== "off" || learnIdx >= 0 || identityPending;
+    const needAll = state.pressMode !== "off" || learnIdx >= 0 || identityPending;
+    buildThru();
     for (const inp of midi.inputs.values()) {
-      if (!isOxyIn(inp.name)) continue;
-      if (need && !listening.has(inp.id)) {
+      const want = isOxyIn(inp.name) && (needAll || thruOuts.has(inp.id));
+      if (want && !listening.has(inp.id)) {
         inp.onmidimessage = (e) => onMidi(inp, e.data);
         listening.add(inp.id);
-      } else if (!need && listening.has(inp.id)) {
+      } else if (!want && listening.has(inp.id)) {
         inp.onmidimessage = null;
         try { inp.close && inp.close(); } catch {}
         listening.delete(inp.id);
       }
     }
-    updateMapInfo();
+    updateMapInfo(); updateThruInfo();
   }
+
+  // ---------- pass-through ----------
+  function defaultThruMap(){
+    // first time only: main input -> first loopMIDI port, MIDIIN3 (Mackie) -> second
+    const outs = outputs().filter(o => isVirtual(o.name) && !isOxyOut(o.name));
+    if (!outs.length) return;
+    const ins = [...midi.inputs.values()].filter(i => isOxyIn(i.name));
+    const main = ins.find(i => /^oxygen pro/i.test(i.name) && !/midiin|port\s*\d|mackie|editor|din/i.test(i.name));
+    const mackie = ins.find(i => /midiin3|mackie|hui|port\s*3/i.test(i.name));
+    if (main) state.thruMap[main.name] = outs[0].name;
+    if (mackie && outs[1]) state.thruMap[mackie.name] = outs[1].name;
+    save();
+  }
+  function buildThru(){
+    thruOuts.clear();
+    if (!thruOn()) return;
+    for (const inp of midi.inputs.values()) {
+      const target = state.thruMap[inp.name];
+      if (!target || !isOxyIn(inp.name)) continue;
+      const out = outputs().find(o => o.name === target);
+      if (out) thruOuts.set(inp.id, out);
+    }
+  }
+  function renderThru(){
+    const box = $("thruRows"); box.innerHTML = ""; thruAct.clear();
+    $("chkThru").checked = state.thru;
+    if (!midi) { box.innerHTML = '<p class="hint" style="margin:0 0 8px">Connect to the keyboard to choose ports.</p>'; return; }
+    const ins = [...midi.inputs.values()].filter(i => isOxyIn(i.name));
+    const targets = outputs().filter(o => !isOxyOut(o.name))
+      .sort((a, b) => isVirtual(b.name) - isVirtual(a.name));
+    if (!ins.length) { box.innerHTML = '<p class="hint" style="margin:0 0 8px">No keyboard inputs found.</p>'; return; }
+    for (const inp of ins) {
+      const row = document.createElement("div"); row.className = "thru-row";
+      const from = document.createElement("span"); from.className = "from"; from.title = inp.name;
+      const lamp = document.createElement("i"); lamp.className = "act"; from.append(lamp, inp.name);
+      thruAct.set(inp.id, lamp);
+      const arrow = document.createElement("span"); arrow.className = "arrow"; arrow.textContent = "to";
+      const sel = document.createElement("select");
+      const none = document.createElement("option"); none.value = ""; none.textContent = "(don't pass on)"; sel.appendChild(none);
+      const cur = state.thruMap[inp.name] || "";
+      for (const o of targets) {
+        const op = document.createElement("option"); op.value = o.name; op.textContent = o.name;
+        if (o.name === cur) op.selected = true;
+        sel.appendChild(op);
+      }
+      if (cur && !targets.some(o => o.name === cur)) {   // saved port not there right now (loopMIDI closed?)
+        const op = document.createElement("option"); op.value = cur; op.textContent = cur + " (not found)"; op.selected = true;
+        sel.appendChild(op);
+      }
+      sel.onchange = () => {
+        if (sel.value) state.thruMap[inp.name] = sel.value; else delete state.thruMap[inp.name];
+        save(); attachInputs(); renderThru();
+      };
+      row.append(from, arrow, sel); box.appendChild(row);
+    }
+    if (!targets.some(o => isVirtual(o.name)))
+      box.insertAdjacentHTML("beforeend", '<p class="hint" style="margin:0 0 8px">No loopMIDI ports found. Start loopMIDI, add a port, then click “Rescan ports”.</p>');
+  }
+  function updateThruInfo(){
+    const el = $("thruInfo"); if (!el) return;
+    if (!state.thru) { el.textContent = "Off"; return; }
+    if (!midi) { el.textContent = "Starts when you connect"; return; }
+    const n = thruOuts.size;
+    el.textContent = n ? `● Passing on ${n} port${n > 1 ? "s" : ""}. Keep this page open.` : "Choose a loopMIDI port for at least one input.";
+  }
+  const lampTimers = new Map();
+  function flashLamp(id){
+    const l = thruAct.get(id); if (!l || lampTimers.has(id)) return;
+    l.classList.add("on");
+    lampTimers.set(id, setTimeout(() => { l.classList.remove("on"); lampTimers.delete(id); }, 120));
+  }
+  $("chkThru").onchange = () => {
+    state.thru = $("chkThru").checked;
+    if (state.thru && midi && !Object.keys(state.thruMap).length) defaultThruMap();
+    save(); attachInputs(); renderThru();
+    log(state.thru ? "Pass-through on." : "Pass-through off. Your DAW can use the keyboard's ports again once nothing else here needs them.", "info");
+  };
+
   function onMidi(inp, d){
+    const fwd = thruOuts.get(inp.id);
+    if (fwd) {
+      try { fwd.send(d); flashLamp(inp.id); }
+      catch (e) { if (!thruWarned) { thruWarned = true; log(`Pass-through to ${fwd.name} failed: ${e.message}`, "err"); } }
+    }
     if (d[0] === 0xF0) {
       if (d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02) {
         const isMaudio = d[5] === 0x00 && d[6] === 0x01 && d[7] === 0x05;
@@ -799,11 +920,13 @@
       return;
     }
     log("MIDI access granted. Outputs: " + (outputs().map(o => o.name).join(" | ") || "none"), "info");
-    fillSelects(); attachInputs();
+    if (state.thru && !Object.keys(state.thruMap).length) defaultThruMap();
+    fillSelects(); attachInputs(); renderThru();
+    if (thruOuts.size) log("Pass-through running: " + [...midi.inputs.values()].filter(i => thruOuts.has(i.id)).map(i => `${i.name} → ${thruOuts.get(i.id).name}`).join(", "), "info");
     midi.onstatechange = (e) => {
       const p = e.port;
       log(`Port ${p.type} "${p.name}" ${p.state}`, "info");
-      fillSelects(); attachInputs();
+      fillSelects(); attachInputs(); renderThru();
       if (p.type === "output" && p.state === "connected" && state.auto && getOut("daw") && p.id === getOut("daw").id) {
         setTimeout(takeOver, 1500); // let the keyboard finish booting
       }
@@ -824,7 +947,7 @@
       try { if (p.close) await p.close(); } catch {}
     }
     midi = null; takenOver = false;
-    listening.clear(); resetReactions();
+    listening.clear(); thruOuts.clear(); resetReactions(); renderThru(); updateThruInfo();
     if (learnIdx >= 0) { learnIdx = -1; learnMap = null; $("learnBox").hidden = true; }
     for (const id of ["selDaw", "selMain"]) $(id).innerHTML = "";
     ["btnTake","btnApply","btnIdentify","btnRaw","btnDisconnect"].forEach(id => $(id).disabled = true);
@@ -832,6 +955,7 @@
     setStatus("Disconnected", "");
     renderPads();
     if (quiet) { log("Disconnected again.", "info"); return; }
+    if (state.thru) log("Pass-through stopped: your DAW won't hear the keyboard through loopMIDI until you connect again.", "err");
     log("Disconnected. Your lights stay on the keyboard, and the MIDI ports are free for your DAW. Use DEFAULT LIGHTS to restore the keyboard's own lights.", "info");
   }
   $("btnDisconnect").onclick = disconnect;
@@ -882,7 +1006,10 @@
     send($("rawPort").value, bytes);
   };
 
-  window.addEventListener("beforeunload", stopKeep);
+  window.addEventListener("beforeunload", (e) => {
+    stopKeep();
+    if (thruOuts.size) { e.preventDefault(); e.returnValue = ""; }   // closing stops the keyboard in the DAW
+  });
 
   // ---------- presets ----------
   function renderPresets(){
@@ -1066,7 +1193,7 @@
     } catch (e) { log(`Couldn't read ${f.name}: ${e.message}`, "err"); }
   };
 
-  renderReactions();
+  renderReactions(); renderThru(); updateThruInfo();
   renderPresets();
   renderPads(); renderPalette(); renderButtons();
   log("Ready. Click “Connect to keyboard”.", "info");

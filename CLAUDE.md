@@ -191,7 +191,9 @@ Free non-plugin tools, on `apps/` (nav link "Apps" on every page; the note pages
 - **Oxygen Pro Light Control:** browser app that takes over the M-Audio Oxygen Pro 49's pad and button
   LEDs (SysEx 6B/6C on the keyboard's third MIDI port). MIT, unofficial: keep the "not affiliated with
   M-Audio" line. Works in Chrome, Edge and Opera (the owner can only test Chrome; Firefox untested,
-  Safari has no Web MIDI): don't claim more browsers without testing. Its own page keeps its dark
+  Safari has no Web MIDI): don't claim more browsers without testing. Version 1.3 (2026-12-21) added
+  pass-through: keyboard inputs forwarded to loopMIDI ports (owner's: "Keys Thru", "Mackie Thru") so FL Studio
+  and the app share the keyboard; tested by the owner with FL Studio. Its own page keeps its dark
   showcase design (not theme-brand). Don't describe the video's music on the page (owner, 2026-12-17).
 - **SnapLite:** https://github.com/claeslanng/SnapLite (MIT), plus the Chrome Web Store extension.
 - **Claudio:** WPF music player, version 1.0, `apps/downloads/ClaudioSetup.exe` (needs .NET 10 Desktop Runtime).
