@@ -1,0 +1,9 @@
+{
+  "name": "LightBeat test",
+  "short_name": "LightBeat",
+  "start_url": "/lightbeat/test/",
+  "scope": "/lightbeat/",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10"
+}

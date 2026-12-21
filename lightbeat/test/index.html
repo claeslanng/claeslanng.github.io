@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LightBeat">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<title>LightBeat: lygtetest</title>
+<style>
+  :root { --bg:#0b0d10; --card:#15181d; --text:#e8eaed; --dim:#8b929c; --accent:#22d3ee; --warn:#fbbf24; --bad:#f87171; --ok:#4ade80; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system, system-ui, sans-serif;
+         padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 4px 0 2px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  p { margin: 6px 0; }
+  .dim { color: var(--dim); font-size: 14px; }
+  section { background: var(--card); border-radius: 14px; padding: 16px; margin: 14px 0; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 16px; background:#2a2f37; color: var(--text); }
+  button.primary { background: var(--accent); color: #06232a; }
+  button:disabled { opacity: .4; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grow { flex: 1; }
+  label { display:block; margin: 10px 0 2px; font-size: 14px; color: var(--dim); }
+  input[type=range] { width: 100%; }
+  .val { color: var(--text); font-variant-numeric: tabular-nums; }
+  .meter { height: 14px; background:#252a31; border-radius: 7px; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: var(--ok); transition: width 60ms linear; }
+  .stats { display:grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .stats span:nth-child(even) { text-align: right; }
+  .pill { display:inline-block; padding: 2px 8px; border-radius: 99px; font-size: 13px; font-weight: 600; }
+  .yes { background: #14532d; color: var(--ok); } .no { background:#4c1d1d; color: var(--bad); } .maybe { background:#4a3a0c; color: var(--warn); }
+  .dot { width: 44px; height: 44px; border-radius: 50%; background:#252a31; flex: none; }
+  .dot.on { background: var(--accent); box-shadow: 0 0 24px var(--accent); }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; background:#0f1215; padding: 10px; border-radius: 10px; max-height: 260px; overflow:auto; margin: 10px 0 0; }
+  .warn { color: var(--warn); }
+  video { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+</style>
+<script data-goatcounter="https://claeslanng.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main>
+  <h1>LightBeat: lygtetest</h1>
+  <p class="dim">Tjekker, om lommelygten og mikrofonen kan styres fra en hjemmeside på din telefon, og hvor hurtigt lygten kan blinke.</p>
+  <p class="warn"><strong>Advarsel:</strong> testen blinker med lygten. Brug den ikke, hvis du er følsom over for blinkende lys.</p>
+
+  <section>
+    <h2>1. Start kamera og mikrofon</h2>
+    <p class="dim">Telefonen spørger om adgang til kamera (for lygten) og mikrofon. Intet bliver optaget eller sendt nogen steder.</p>
+    <div class="row">
+      <button id="start" class="primary">Start</button>
+      <span id="startStatus" class="dim"></span>
+    </div>
+    <div class="stats" style="margin-top:10px">
+      <span>Lygte understøttet</span><span id="torchSupport">–</span>
+      <span>Mikrofon</span><span id="micSupport">–</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Tænd og sluk</h2>
+    <div class="row">
+      <button id="on" disabled>Tænd</button>
+      <button id="off" disabled>Sluk</button>
+      <span class="dim grow">Svartid: <span id="single" class="val">–</span></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Blink i takt</h2>
+    <label>Tempo: <span id="bpmVal" class="val">128</span> BPM</label>
+    <input id="bpm" type="range" min="60" max="300" value="128">
+    <label>Blinklængde: <span id="lenVal" class="val">80</span> ms</label>
+    <input id="len" type="range" min="20" max="250" value="80">
+    <label><input id="click" type="checkbox" checked> Klik-lyd på hvert beat (så du kan høre, om lyset kommer for sent)</label>
+    <div class="row" style="margin-top:12px">
+      <button id="blink" class="primary" disabled>Start blink</button>
+      <div id="dot" class="dot"></div>
+    </div>
+    <div class="stats" style="margin-top:12px">
+      <span>Blink sendt</span><span id="sBlinks">0</span>
+      <span>Sprunget over (lygten var ikke klar)</span><span id="sSkipped">0</span>
+      <span>Fejl</span><span id="sErrors">0</span>
+      <span>Svartid tænd, gennemsnit / maks</span><span id="sOn">–</span>
+      <span>Svartid sluk, gennemsnit / maks</span><span id="sOff">–</span>
+      <span>Udsving i timing (gns.)</span><span id="sJitter">–</span>
+    </div>
+    <p class="dim">Kig på lygten: blinker den jævnt og samtidig med klikket? Skru op for tempoet, til den ikke kan følge med.</p>
+  </section>
+
+  <section>
+    <h2>4. Mikrofon</h2>
+    <p class="dim">Spil musik på en højttaler. Bjælken skal hoppe med musikken, også mens lygten blinker.</p>
+    <div class="meter"><div id="meter"></div></div>
+    <p class="dim" id="micSettings"></p>
+    <p class="dim">Prøv også at starte Spotify eller Apple Music på telefonen og vend tilbage hertil: spiller musikken videre?</p>
+  </section>
+
+  <section>
+    <h2>5. Resultat</h2>
+    <p class="dim">Kopiér og send resultatet til Claude.</p>
+    <button id="copy">Kopiér resultat</button>
+    <pre id="log"></pre>
+  </section>
+</main>
+<video id="video" playsinline muted></video>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const logLines = [];
+  function log(msg) { logLines.push(msg); $('log').textContent = logLines.join('\n'); }
+  const pill = (cls, text) => `<span class="pill ${cls}">${text}</span>`;
+
+  log('Enhed: ' + navigator.userAgent);
+  log('Startet fra hjemmeskærm: ' + ((navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 'ja' : 'nej'));
+  const sc = navigator.mediaDevices?.getSupportedConstraints?.() || {};
+  log('getSupportedConstraints().torch: ' + (sc.torch === true));
+
+  let stream = null, track = null, audioCtx = null, analyser = null, wakeLock = null;
+  let torchOn = false, busy = false;
+
+  async function getStream() {
+    const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+    const tries = [
+      { video: { facingMode: { exact: 'environment' } }, audio },
+      { video: { facingMode: 'environment' }, audio },
+      { video: { facingMode: 'environment' } },
+    ];
+    let lastErr;
+    for (const c of tries) {
+      try { return await navigator.mediaDevices.getUserMedia(c); } catch (e) { lastErr = e; }
+    }
+    throw lastErr;
+  }
+
+  $('start').onclick = async () => {
+    $('startStatus').textContent = 'Starter…';
+    try {
+      stream = await getStream();
+    } catch (e) {
+      $('startStatus').textContent = 'Fejl: ' + e.name;
+      log('getUserMedia fejl: ' + e.name + ' ' + e.message);
+      return;
+    }
+    const video = $('video');
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) { log('video.play fejl: ' + e.name); }
+    track = stream.getVideoTracks()[0];
+    log('Kamera: ' + (track?.label || '?'));
+    const caps = track?.getCapabilities ? track.getCapabilities() : {};
+    log('getCapabilities().torch: ' + JSON.stringify(caps.torch));
+    // Probe: try turning it on and off.
+    // applyConstraints with `advanced` can silently ignore an unknown constraint,
+    // so also check whether the track reports the torch as on.
+    let works = false, reported;
+    try {
+      await setTorch(true);
+      await sleep(250);
+      reported = track.getSettings ? track.getSettings().torch : undefined;
+      await setTorch(false);
+      works = true;
+    } catch (e) { log('Probe fejl: ' + e.name + ' ' + e.message); }
+    log('Probe: ingen fejl=' + works + ', settings.torch mens tændt=' + reported);
+    $('torchSupport').innerHTML = !works ? pill('no', 'Nej')
+      : reported === true ? pill('yes', 'Ja')
+      : pill('maybe', 'Uvist – lyste den?');
+    $('startStatus').textContent = 'Lyste lygten kort op?';
+    ['on', 'off', 'blink'].forEach(id => $(id).disabled = false);
+
+    const at = stream.getAudioTracks()[0];
+    if (at) {
+      $('micSupport').innerHTML = pill('yes', 'Ja');
+      const s = at.getSettings ? at.getSettings() : {};
+      const txt = `Ekko-annullering: ${s.echoCancellation}, støjfilter: ${s.noiseSuppression}, auto-niveau: ${s.autoGainControl}`;
+      $('micSettings').textContent = txt;
+      log('Mikrofon: ' + txt);
+      startMeter();
+    } else {
+      $('micSupport').innerHTML = pill('no', 'Nej');
+      log('Mikrofon: ingen lydspor');
+    }
+    $('start').disabled = true;
+  };
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function setTorch(on) {
+    const t0 = performance.now();
+    try {
+      await track.applyConstraints({ advanced: [{ torch: on }] });
+    } catch (e) {
+      await track.applyConstraints({ torch: on });
+    }
+    torchOn = on;
+    $('dot').classList.toggle('on', on);
+    return performance.now() - t0;
+  }
+
+  $('on').onclick = async () => { try { $('single').textContent = (await setTorch(true)).toFixed(0) + ' ms'; } catch (e) { $('single').textContent = e.name; log('Tænd fejl: ' + e.name + ' ' + e.message); } };
+  $('off').onclick = async () => { try { $('single').textContent = (await setTorch(false)).toFixed(0) + ' ms'; } catch (e) { $('single').textContent = e.name; } };
+
+  // Blink test
+  const bpmEl = $('bpm'), lenEl = $('len');
+  bpmEl.oninput = () => $('bpmVal').textContent = bpmEl.value;
+  lenEl.oninput = () => $('lenVal').textContent = lenEl.value;
+  let running = false, timer = null, nextBeat = 0;
+  const st = { blinks: 0, skipped: 0, errors: 0, on: [], off: [], jitter: [] };
+
+  function resetStats() { Object.assign(st, { blinks: 0, skipped: 0, errors: 0, on: [], off: [], jitter: [] }); showStats(); }
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  function showStats() {
+    $('sBlinks').textContent = st.blinks;
+    $('sSkipped').textContent = st.skipped;
+    $('sErrors').textContent = st.errors;
+    $('sOn').textContent = st.on.length ? `${avg(st.on).toFixed(0)} / ${Math.max(...st.on).toFixed(0)} ms` : '–';
+    $('sOff').textContent = st.off.length ? `${avg(st.off).toFixed(0)} / ${Math.max(...st.off).toFixed(0)} ms` : '–';
+    $('sJitter').textContent = st.jitter.length ? `${avg(st.jitter).toFixed(1)} ms` : '–';
+  }
+
+  function clickAt(when) {
+    if (!audioCtx || !$('click').checked) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 1500;
+    g.gain.setValueAtTime(0.5, when);
+    g.gain.exponentialRampToValueAtTime(0.001, when + 0.03);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(when); o.stop(when + 0.04);
+  }
+
+  function schedule() {
+    if (!running) return;
+    const period = 60000 / Number(bpmEl.value);
+    const now = performance.now();
+    if (now >= nextBeat) {
+      st.jitter.push(now - nextBeat);
+      if (st.jitter.length > 200) st.jitter.shift();
+      // Click exactly on the beat via the audio clock.
+      if (audioCtx) clickAt(audioCtx.currentTime + 0.002);
+      if (busy) { st.skipped++; }
+      else {
+        busy = true;
+        const len = Number(lenEl.value);
+        setTorch(true).then(dt => {
+          st.on.push(dt); st.blinks++;
+          return sleep(Math.max(0, len - dt));
+        }).then(() => setTorch(false)).then(dt => { st.off.push(dt); })
+          .catch(e => { st.errors++; if (st.errors < 4) log('Blink fejl: ' + e.name + ' ' + e.message); })
+          .finally(() => { busy = false; trim(); showStats(); });
+      }
+      nextBeat += period;
+      if (now - nextBeat > period) nextBeat = now + period; // fell far behind
+    }
+    timer = setTimeout(schedule, Math.max(1, Math.min(8, nextBeat - performance.now() - 2)));
+  }
+  function trim() { for (const k of ['on', 'off']) if (st[k].length > 200) st[k].shift(); }
+
+  $('blink').onclick = async () => {
+    if (running) {
+      running = false; clearTimeout(timer);
+      $('blink').textContent = 'Start blink';
+      try { await setTorch(false); } catch (e) {}
+      log(`Blinktest ${bpmEl.value} BPM, ${lenEl.value} ms: ${st.blinks} blink, ${st.skipped} sprunget over, ${st.errors} fejl, tænd ${$('sOn').textContent}, sluk ${$('sOff').textContent}, udsving ${$('sJitter').textContent}`);
+      releaseWake();
+      return;
+    }
+    ensureAudio();
+    resetStats();
+    running = true;
+    $('blink').textContent = 'Stop blink';
+    nextBeat = performance.now() + 100;
+    requestWake();
+    schedule();
+  };
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function startMeter() {
+    ensureAudio();
+    const src = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    const tick = () => {
+      analyser.getFloatTimeDomainData(buf);
+      let s = 0; for (const v of buf) s += v * v;
+      const db = 10 * Math.log10(s / buf.length + 1e-12);
+      $('meter').style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+      requestAnimationFrame(tick);
+    };
+    tick();
+    log('Lyd: AudioContext ' + audioCtx.sampleRate + ' Hz, outputLatency ' + (audioCtx.outputLatency ?? '?') + ', baseLatency ' + (audioCtx.baseLatency ?? '?'));
+  }
+
+  async function requestWake() {
+    try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) { log('Wake lock fejl: ' + e.name); }
+  }
+  function releaseWake() { try { wakeLock?.release(); } catch (e) {} wakeLock = null; }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && running) { $('blink').click(); }
+    if (document.hidden && track && torchOn) { setTorch(false).catch(() => {}); }
+  });
+
+  $('copy').onclick = async () => {
+    const text = logLines.join('\n');
+    try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Kopieret'; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents($('log'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      $('copy').textContent = 'Markeret – tryk Kopiér';
+    }
+    setTimeout(() => $('copy').textContent = 'Kopiér resultat', 2000);
+  };
+})();
+</script>
+</body>
+</html>

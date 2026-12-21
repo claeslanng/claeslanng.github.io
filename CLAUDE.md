@@ -198,6 +198,11 @@ Free non-plugin tools, on `apps/` (nav link "Apps" on every page; the note pages
 - **PinTop:** tray app to keep windows on top, `apps/downloads/PinTop.exe` (.NET Framework, built into Windows).
 - **Lookmatch:** https://lookmatch-seven.vercel.app, https://github.com/claeslanng/Lookmatch (MIT).
 RECAST is not listed: the owner isn't happy with it yet (2026-12-17).
+**LightBeat (testing, unlisted):** `lightbeat/test/` is a Danish, noindex test page (2026-12-21) that checks
+whether the iPhone flashlight and microphone can be driven from Safari (torch via `applyConstraints`),
+how fast it can blink, and whether other music keeps playing. It decides whether LightBeat (the owner's
+native iOS app, private repo `claeslanng/LightBeat`) gets a web version at `claeslanng.shop/lightbeat`.
+Not in the sitemap or on the Apps page.
 Claudio's card image is the owner's capture of the whole window (2026-12-17, 1217 × 748, uncropped):
 waveform with the playhead, and the playlist with Key/BPM/Comment columns. PinTop's is the owner's capture of its tray menu (274 × 372, shown 1:1
 beside the pin icon on a 720 × 450 tile, so it stays sharp).
