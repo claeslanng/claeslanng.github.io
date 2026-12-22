@@ -212,6 +212,9 @@ describes only the web version; the owner doesn't want the iOS app's code or ins
 test page; the owner's iPhone (iOS 27.2.1) passed it: torch works, blinks in time up to 182 BPM, mic works.
 Music in other apps on the same phone stops when the mic starts (iOS), so mic mode is for external speakers.
 The owner's phone is the only test device (iPhone 13 Pro, Safari and Chrome): don't claim Android support untested.
+`lightbeat-beta/` (2026-12-22) is an unlinked, noindex test copy of the next version (visuals, better beat detection), from the
+branch `visuals-and-beat-fixes` in `claeslanng/LightBeat-web`. When the owner approves it, move the files to `lightbeat/`
+(with that page's own head and manifest), merge the branch, and delete the beta folder. Keep it out of the sitemap.
 Claudio's card image is the owner's capture of the whole window (2026-12-17, 1217 × 748, uncropped):
 waveform with the playhead, and the playlist with Key/BPM/Comment columns. PinTop's is the owner's capture of its tray menu (274 × 372, shown 1:1
 beside the pin icon on a 720 × 450 tile, so it stays sharp).
